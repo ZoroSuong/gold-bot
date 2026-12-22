@@ -258,6 +258,7 @@ function showSignal(s) {
   $("now").textContent = num(data.price);
 }
 
+const openTables = new Set();  // so an update does not close a table someone is reading
 function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null }) {
   box.replaceChildren();
   const W = Math.max(280, box.clientWidth), H = height, L = 4, R = 62, T = 14, B = 26;
@@ -329,11 +330,14 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     if (move) { e.preventDefault(); show(index + move); }
   });
   const more = el("details", {}, el("summary", {}, "Show as a table"));
+  const id = `${label} ${points[0][0]}`;
   more.addEventListener("toggle", () => {
+    openTables[more.open ? "add" : "delete"](box.id || id);
     if (more.open && more.children.length === 1)
       more.append(table(["Time", ...series.map(s => ({ text: s.name, n: true }))],
         points.slice().reverse().map(p => [`${date(p[0])}, ${time(p[0])}`, ...series.map((s, k) => ({ text: s.format(p[k + 1]), n: true }))])));
   });
+  if (openTables.has(box.id || id)) more.open = true;
   box.append(root, tip, more);
 }
 
@@ -411,6 +415,7 @@ function showLive(accounts) {
 
 const opened = new Set();
 function showTrades(accounts) {
+  const focused = document.activeElement?.closest("#trades .trade")?.dataset.id;
   const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name, id: a.key + t.entry_time }))).sort((a, b) => b.exit_time - a.exit_time);
   if (!all.length) {
     $("trades").replaceChildren(el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first one appears here after a position closes."));
@@ -420,6 +425,7 @@ function showTrades(accounts) {
     const body = el("div", { class: "body" });
     const item = el("details", { class: "trade" }, el("summary", {}, el("span", {}, `${date(t.exit_time)} · ${sideWord(t.side)}`),
       el("span", { class: "muted bot" }, t.bot), el("b", { class: tone(t.pnl) }, el("span", {}, t.pnl > 0 ? "Won" : t.pnl < 0 ? "Lost" : "Even"), signed(t.pnl))), body);
+    item.dataset.id = t.id;
     if (!opened.has(t.id)) item.classList.add("play");
     item.addEventListener("toggle", () => {
       opened[item.open ? "add" : "delete"](t.id);
@@ -432,14 +438,17 @@ function showTrades(accounts) {
     if (opened.has(t.id)) item.open = true;
     return item;
   }));
+  if (focused) [...$("trades").children].find(n => n.dataset.id === focused)?.querySelector("summary").focus({ preventScroll: true });
 }
 
+let offline = false;
 function showChecked() {
   if (!data) return;
   const minutes = Math.max(0, Math.round((Date.now() - data.checked) / 60000)), late = minutes > 240;
   const ago = minutes < 1 ? "just now" : minutes < 90 ? `${minutes} min ago` : `${Math.round(minutes / 60)} hours ago`;
   $("checked").className = late || !data.ok ? "late" : "";
-  $("checked").textContent = late ? `The bot has stopped checking. Last check: ${ago}`
+  $("checked").textContent = offline && minutes > 90 ? `Could not get new results. Check your internet. Last update: ${ago}`
+    : late ? `The bot has stopped checking. Last check: ${ago}`
     : data.ok ? `Checked ${ago}` : `Checked ${ago}, but with errors`;
 }
 
@@ -626,6 +635,7 @@ function paint(now) {
   view.x = mix(view.x, still ? 0 : view.toX, ease); view.y = mix(view.y, still ? 0 : view.toY, ease);
   const hero = $("signal").getBoundingClientRect(), go = still ? 0 : clamp(-hero.top / hero.height);
   view.scroll = mix(view.scroll, go, quick);
+  if (tale) view.reveal = Math.min(view.reveal, tale.v.length - 1);  // a new trade can be shorter than the last one
   let target = 0;
   if (tale) {
     const box = $("story").getBoundingClientRect(), p = clamp(-box.top / Math.max(1, box.height - $("stage").offsetHeight));
@@ -685,16 +695,22 @@ function render() {
 
 async function load() {
   const sources = location.hostname.endsWith("github.io") ? [RAW, "data.json"] : ["data.json"];
+  let reached = false;
   for (const url of sources) {
+    const before = data;
     try {
-      const reply = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`);
+      const reply = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout(10000) });
       if (!reply.ok) continue;
       const fresh = await reply.json();
-      if (!data || fresh.checked !== data.checked) { data = fresh; render(); }
-      return;
-    } catch (error) { console.warn("Could not load", url, error); }
+      if (!fresh.checked || !fresh.signal || !fresh.accounts) continue;
+      reached = true;
+      if (!data || fresh.checked > data.checked) { data = fresh; render(); }
+      if (Date.now() - fresh.checked < 2 * HOUR) break;  // otherwise see if the other copy is newer
+    } catch (error) { data = before; console.warn("Could not load", url, error); }
   }
-  if (!data) $("checked").textContent = "Could not load the results. Check your internet and reload.";
+  offline = !reached;
+  if (data) showChecked();
+  else $("checked").textContent = "Could not load the results. Check your internet and reload.";
 }
 
 let width = innerWidth;
