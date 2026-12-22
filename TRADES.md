@@ -2,6 +2,8 @@
 
 ## Fast bot
 
+**Fast bot opened a position: SELL** at 3,602.78, Tue 22 Dec 2026, 17:00 your time.
+
 No closed trades yet.
 
 ## Slow bot
