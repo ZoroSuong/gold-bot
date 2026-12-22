@@ -8,5 +8,6 @@
     "closed": 0,
     "open": null
   },
-  "locked": true
+  "locked": true,
+  "site": true
 }
