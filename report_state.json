@@ -7,5 +7,6 @@
   "Slow bot": {
     "closed": 0,
     "open": null
-  }
+  },
+  "locked": true
 }
