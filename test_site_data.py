@@ -34,21 +34,37 @@ class SiteDataTest(unittest.TestCase):
         prices = [100, 99, 98, 97, 101, 96, 95]
         bars = [Bar(t0 + h * HOUR, p, p, p, p) for h, p in enumerate(prices)]
         trade = {"side": "short", "entry": 100.0, "qty": 2.0, "entry_time": t0 + HOUR}
-        live = trade_path(trade, [], bars[:4], t0 + 3 * HOUR + 600_000)
+        live = trade_path(trade, [], bars[:4], t0 + 3 * HOUR + 600_000, 97)
         self.assertEqual(live, [[t0 + HOUR, 100, 0], [t0 + 2 * HOUR, 99, 2],
                                 [t0 + 3 * HOUR, 98, 4], [t0 + 3 * HOUR + 600_000, 97, 6]])
         closed = {**trade, "exit_time": t0 + 6 * HOUR, "exit": 96.0, "pnl": 7.5}
         # The early hours are no longer in the fetched prices and come from the saved path.
         path = trade_path(closed, live, bars[3:], t0 + 9 * HOUR)
-        self.assertEqual([p[2] for p in path], [0, 2, 4, 6, -2, 7.5])
+        self.assertEqual([p[2] for p in path], [0, 1.9, 3.8, 5.7, -2.4, 7.5])  # 0.50 of fees over 5 hours
         self.assertEqual(path[-1][0], t0 + 6 * HOUR)
 
     def test_open_fast_trade_reaches_the_website(self):
-        self.fast.update(qty=-2.0, entry=101.0, entry_time=self.bars[5].time, cash=10202.0)
+        self.fast.update(qty=-2.0, entry=101.0, entry_time=self.bars[5].time, cash=10202.0, before=10000.0)
         data = build(self.fast, self.slow, self.bars, {}, self.bars[-1].time + 60_000, True)
         json.dumps(data)
         path = data["accounts"][0]["position"]["path"]
         self.assertEqual((path[0][2], path[-1][2]), (0, 2))
+
+    def test_open_profit_includes_overnight_fees(self):
+        s = self.slow["accounts"]["GC=F"]
+        s.update(qty=2.0, entry_price=90.0, entry_time=self.bars[0].time, stop=80.0,
+                 cash=9815.0, cost=185.0)  # 180 to buy and 5 of fees since
+        data = build(self.fast, self.slow, self.bars, {}, self.bars[-1].time + 60_000, True)
+        slow = data["accounts"][1]
+        self.assertAlmostEqual(slow["position"]["path"][-1][2], slow["equity"] - slow["start"])
+
+    def test_trade_shows_when_prices_are_missing(self):
+        old = build(self.fast, self.slow, self.bars, {}, self.now, True)
+        self.fast.update(qty=-2.0, entry=101.0, entry_time=self.bars[8].time, cash=10202.0,
+                         before=10000.0, price=99.0)
+        data = build(self.fast, self.slow, [], old, self.now + HOUR, False)
+        self.assertEqual((data["signal"]["kind"], data["signal"]["side"]), ("trade", "short"))
+        self.assertEqual(data["accounts"][0]["position"]["path"][-1][1:], [99.0, 4.0])
 
     def test_old_history_is_thinned(self):
         history = [[self.now - h * HOUR, h, h] for h in range(24 * 40, -1, -1)]

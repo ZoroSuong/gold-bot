@@ -152,9 +152,9 @@ main[hidden] + footer { padding-top: 40px; }
     <div id="open"></div>
     <div class="space"></div>
     <dl class="levels">
-      <div><dt style="--c:var(--buy)">Buy above</dt><dd id="high"></dd></div>
+      <div><dt id="high-name" style="--c:var(--buy)">Buy above</dt><dd id="high"></dd></div>
       <div><dt class="point" style="--c:var(--gold)">Gold now</dt><dd id="now"></dd></div>
-      <div><dt style="--c:var(--sell)">Sell below</dt><dd id="low"></dd></div>
+      <div><dt id="low-name" style="--c:var(--sell)">Sell below</dt><dd id="low"></dd></div>
     </dl>
   </section>
   <section id="story" aria-label="Trade replay" hidden>
@@ -194,7 +194,7 @@ main[hidden] + footer { padding-top: 40px; }
 </main>
 <footer class="lit">
   <p>This is a practice test. In tests on past prices, the fast bot lost about 5% in total from 2020 to 2026 (using PAXG, a gold-backed crypto token), and the slow bot earned far less than simply holding gold. Neither is proven to make money, and the fast bot has no stop loss.</p>
-  <p>Prices are gold futures, about 10 minutes late, and differ from a broker's XAUUSD price. The bots check about once an hour. All times are in your local time.</p>
+  <p>Prices are gold futures, about 10 minutes late, and differ from a broker's XAUUSD price. The bots check about once an hour. Profits include estimated trading costs and overnight fees. All times are in your local time.</p>
 </footer>
 <script>
 "use strict";
@@ -231,12 +231,17 @@ function table(head, rows) {
     el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => cell("td", c)))))));
 }
 
+/* The levels only tell you to buy or sell while the signal is still waiting. */
+const levelNames = s => s.kind === "plan" ? ["Buy above", "Sell below"] : ["Morning high", "Morning low"];
 function showSignal(s) {
   $("day").textContent = "Signal for " + new Date(s.day).toLocaleDateString("en-GB",
     { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const at = h => time(s.day + h * HOUR);
   let head, detail;
-  if (s.kind === "wait") {
+  if (data.checked > s.day + DAY + HOUR && !(s.kind === "trade" && !s.over)) {
+    head = "Gold is closed";
+    detail = "It is the weekend or a holiday. New levels come after the market opens again.";
+  } else if (s.kind === "wait") {
     head = "Waiting for today's levels";
     detail = `They are ready after ${at(7)}.`;
   } else if (s.kind === "plan") {
@@ -248,9 +253,12 @@ function showSignal(s) {
     detail = `Triggered at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}.`);
   } else {
     head = "No trade today";
-    detail = s.high === null ? "The gold market is closed today or closes early."
-      : `Gold stayed inside its morning range until ${at(15)}.`;
+    detail = s.high !== null ? `No hour closed above or below the morning range before ${at(15)}.`
+      : new Date(s.day).getUTCDay() === 0 ? `The market opens again this evening. New levels are ready after ${at(31)}.`
+      : "The gold market is closed today or closes early.";
   }
+  $("high-name").textContent = levelNames(s)[0];
+  $("low-name").textContent = levelNames(s)[1];
   $("headline").textContent = head;
   $("detail").textContent = detail;
   $("high").textContent = s.high === null ? "–" : num(s.high);
@@ -264,7 +272,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   const W = Math.max(280, box.clientWidth), H = height, L = 4, R = 62, T = 14, B = 26;
   const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value));
   let lo = Math.min(...values), hi = Math.max(...values);
-  const pad = (hi - lo) * .08 || hi * .01;
+  const pad = (hi - lo) * .08 || Math.abs(hi) * .01 || 1;
   lo -= pad; hi += pad;
   const t0 = points[0][0], t1 = points.at(-1)[0];
   const place = new Map(points.map((p, i) => [p[0], i]));  // equal steps, so closed hours take no room
@@ -284,15 +292,17 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     root.append(svg("rect", { x: x(first[0]), y: T, width: Math.max(0, W - R - x(first[0])), height: H - T - B, fill: "var(--gold)", opacity: .08 }));
     if (W - R - x(first[0]) > 40) root.append(svg("text", { x: x(first[0]) + 6, y: T + 14 }, "Today"));
   }
+  let labelY = -99;
   for (const g of guides) {
+    labelY = Math.abs(y(g.value) - labelY) < 15 ? labelY + 15 : y(g.value);
     root.append(svg("line", { x1: L, x2: W - R, y1: y(g.value), y2: y(g.value), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
-    root.append(svg("text", { x: W - R + 8, y: y(g.value) + 4, class: "strong" }, g.label));
+    root.append(svg("text", { x: W - R + 8, y: labelY + 4, class: "strong" }, g.label));
   }
   const wide = t1 - t0 > 3 * DAY, count = Math.min(W < 500 ? 3 : 5, skipClosed ? Math.max(2, Math.ceil(points.length / 2)) : 9);
   for (let i = 0; i < count; i++) {
     const t = skipClosed ? points[Math.round((points.length - 1) * i / (count - 1))][0] : t0 + (t1 - t0) * i / (count - 1);
     root.append(svg("text", { x: x(t), y: H - 6, "text-anchor": i === 0 ? "start" : i === count - 1 ? "end" : "middle" },
-      wide && !skipClosed ? date(t) : W < 500 ? time(t) : `${date(t)}, ${time(t)}`));
+      wide && (!skipClosed || W < 500) ? date(t) : W < 500 ? time(t) : `${date(t)}, ${time(t)}`));
   }
   series.forEach((s, k) => {
     root.append(svg("path", { d: points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""),
@@ -343,14 +353,14 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
 
 function showAccounts(accounts) {
   $("accounts").replaceChildren(...accounts.map(a => {
-    const change = a.equity - a.start, won = a.trades.filter(t => t.pnl > 0).length, n = a.trades.length;
+    const change = a.equity - a.start, won = a.trades.filter(t => t.pnl > 0).length, n = a.trades.length, lost = a.trades.filter(t => t.pnl < 0).length;
     const mood = change > .005 ? "good" : change < -.005 ? "bad" : "muted";
     const p = a.position;
     const facts = el("dl", { class: "facts" });
     const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
     fact("Position", p ? `${p.side === "long" ? "Bought" : "Sold"} at ${num(p.entry)}` : "None");
     if (p && p.stop) fact("Stop", num(p.stop));
-    fact("Closed trades", n ? `${n} (${won} won, ${n - won} lost)` : "None yet");
+    fact("Closed trades", n ? `${n} (${won} won, ${lost} lost${n - won - lost ? `, ${n - won - lost} even` : ""})` : "None yet");
     const card = el("section", {}, el("h2", {}, a.name), el("p", { class: "muted" }, a.about),
       el("p", { class: "money" }, usd(a.equity)),
       el("p", { class: mood }, Math.abs(change) < .005 ? "No change yet" : `${change > 0 ? "Profit" : "Loss"} ${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`), facts);
@@ -590,7 +600,7 @@ function showScenes() {
     return el("a", { href: "#after" }, `${a.name}, open trade:`, el("b", { class: tone(v) }, signed(v)), profitWord(v).toLowerCase());
   }));
   const s = data.signal;
-  land.set(data.bars.map(b => b[1]), s.high === null ? [] : [{ value: s.low, color: "#b3bdff", label: "Sell below" }, { value: s.high, color: "#a5eadd", label: "Buy above" }], 17);
+  land.set(data.bars.map(b => b[1]), s.high === null ? [] : [{ value: s.low, color: "#b3bdff", label: levelNames(s)[1] }, { value: s.high, color: "#a5eadd", label: levelNames(s)[0] }], 17);
 
   const holder = data.accounts.find(a => a.position && a.position.path.length > 1);
   const ended = data.accounts.flatMap(a => a.trades.map(t => ({ t, a }))).filter(c => c.t.path.length > 1).sort((a, b) => b.t.exit_time - a.t.exit_time)[0];
@@ -682,8 +692,8 @@ function render() {
   lineChart($("price"), {
     points: data.bars.map(b => [b[0], b[1]]), height: innerWidth < 720 ? 300 : 440, start: s.day, skipClosed: true,
     series: [{ name: "Gold", color: "var(--gold)", format: num }],
-    guides: s.high === null ? [] : [{ value: s.high, label: "Buy" }, { value: s.low, label: "Sell" }],
-    label: "Hourly gold price for the last day or two, with today's buy and sell levels",
+    guides: s.high === null ? [] : [{ value: s.high, label: s.kind === "plan" ? "Buy" : "High" }, { value: s.low, label: s.kind === "plan" ? "Sell" : "Low" }],
+    label: "Hourly gold price for the last day or two, with the day's high and low levels",
   });
   showScenes();
   showLive(data.accounts);

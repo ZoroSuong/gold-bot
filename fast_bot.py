@@ -101,11 +101,16 @@ def signal_plan(bars, s):
         return plan
     plan.update(kind="none" if hour >= 15 else "plan", high=max(b.high for b in night),
                 low=min(b.low for b in night))
+    return add_trade(plan, s)
+
+
+def add_trade(plan, s):
+    """Fill in the day's trade from the account, if there was one."""
     trades = s["trades"][-1:]
     if s["qty"]:
         trades = [{"side": "long" if s["qty"] > 0 else "short", "entry": s["entry"],
                    "entry_time": s["entry_time"]}]
-    if trades and trades[0]["entry_time"] // DAY_MS == day:
+    if trades and trades[0]["entry_time"] // DAY_MS == plan["day"] // DAY_MS:
         t = trades[0]
         plan.update(kind="trade", side=t["side"], price=t["entry"], time=t["entry_time"],
                     over=not s["qty"])
