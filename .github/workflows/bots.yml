@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  issues: write
 concurrency:
   group: paper-bots
 jobs:
@@ -13,12 +14,20 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # newest saved accounts, also when a run waited in line
       - run: bash cloud_run.sh
+      - name: Send alerts
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 report.py
       - name: Save progress
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add paper_state.json fast_paper_state.json STATUS.md
+          git add -A
           git diff --cached --quiet || git commit -q -m "Update paper accounts"
+          git pull -q --rebase
           git push -q

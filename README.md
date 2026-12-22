@@ -44,6 +44,8 @@ GitHub runs both bots about once an hour (`.github/workflows/bots.yml`), whether
 Each run catches up on missed prices and saves the accounts and `STATUS.md` in this repository.
 
 - **See results:** open `STATUS.md` on GitHub, or double-click `check_bots.cmd` on the PC.
+- **Alerts:** `report.py` comments on the "Gold bot alerts" issue when a position opens and when it closes.
+- **Journal:** `TRADES.md` lists every trade and compares live results with the backtest.
 - **Do not run `paper` on the PC too**, or there will be two different sets of results.
 - **Stop it:** GitHub > Actions > Paper bots > menu > Disable workflow.
 
