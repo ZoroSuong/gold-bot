@@ -1,11 +1,21 @@
 {
-  "cash": 20000.0,
-  "qty": -2.775634910525882,
+  "cash": 9974.8998844426,
+  "qty": 0.0,
   "entry": 3602.7793,
   "entry_time": 1797933600000,
   "before": 10000.0,
-  "opened": 1797966000000,
-  "price": 3613.800048828125,
-  "trades": [],
-  "signal": "Signal for 2026-12-22: SELL at about 3,602.78, triggered at 10:00 UTC (17:00 your time). Close it at 20:00 UTC (03:00 your time)."
+  "opened": 1797969600000,
+  "price": 3612.60009765625,
+  "trades": [
+    {
+      "side": "short",
+      "entry_time": 1797933600000,
+      "exit_time": 1797969600000,
+      "entry": 3602.7793,
+      "exit": 3611.822317675781,
+      "qty": 2.775634910525882,
+      "pnl": -25.100115557399477
+    }
+  ],
+  "signal": "Signal for 2026-12-22: SELL at about 3,602.78, triggered at 10:00 UTC (17:00 your time). Closed at 20:00 UTC (03:00 your time)."
 }
