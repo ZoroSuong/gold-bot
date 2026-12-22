@@ -56,9 +56,9 @@ Each run catches up on missed prices and saves the accounts and `STATUS.md` in t
 Commands: `python fast_bot.py backtest`, `paper` or `status`. Tests: `python test_fast_bot.py`.
 
 - **Rule (London breakout):** note the high and low from 00:00 to 07:00 UTC. If an hour then closes above
-  the high, buy; below the low, sell short. One trade a day, closed at 20:00 UTC. All-in, no leverage,
+  the high, buy; below the low, sell short. One trade a day, closed at 20:00 UTC. No trades on US holidays, when gold closes early. All-in, no leverage,
   and **no stop loss**.
-- **Results:** slightly lost money overall on PAXG (gold token) 2020-2026, with losing early years and a
+- **Results (holidays included):** slightly lost money overall on PAXG (gold token) 2020-2026, with losing early years and a
   good 2026. Gained on the last two years of gold futures.
 - **Why this rule:** `compare_fast.py` ranked nine rules on 2020-2023. The winner lost heavily afterwards,
   so this one was picked with hindsight, for its trade count and recent results. Expect worse than the

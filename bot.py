@@ -275,7 +275,11 @@ def poll(cfg, state):
             account = Account(cfg, cfg["starting_cash"] / len(cfg["symbols"]))
             account.on_close(bars[-1 - window:-1])
             account.s["pending"] = None  # today's open has passed; wait for the next signal
+        done = len(account.s["trades"])
         messages += [f"{symbol}: {m}" for m in advance(account, bars)]
+        for trade in account.s["trades"][done:]:
+            if trade["reason"] == "stop" and trade["exit_time"] == bars[-1].time:
+                trade["closed_at"] = now  # exit_time is only the day; the stop was hit just now
         state["accounts"][symbol] = account.s
         state["prices"][symbol] = bars[-1].close
         save_state(state)

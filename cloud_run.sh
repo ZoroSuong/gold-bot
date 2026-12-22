@@ -28,5 +28,5 @@ check fast_bot.py
   echo '```'
 } > STATUS.md
 cat STATUS.md
-"$PY" site_data.py $([ "$failed" = 1 ] && echo failed)
+"$PY" site_data.py $([ "$failed" = 1 ] && echo failed) || failed=1
 exit "$failed"

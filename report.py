@@ -27,7 +27,8 @@ def account(state):
     """One view of both bots' saved files: (closed trades, open position or None)."""
     if "accounts" in state:  # slow bot
         s = next(iter(state["accounts"].values()))
-        trades = [{"side": "long", **t} for t in s["trades"]]
+        trades = [{"side": "long", **t, "exit_time": t.get("closed_at", t["exit_time"])}
+                  for t in s["trades"]]
         entry, stop = s["entry_price"], s["stop"]
     else:
         s, trades, entry, stop = state, state["trades"], state["entry"], None
@@ -122,6 +123,9 @@ def main():
             "strategies are not proven to make money."))
         seen["issue"] = url.rsplit("/", 1)[1]
         save_state(seen, SEEN)
+    if not seen.get("locked"):  # only the owner and the bot may comment
+        done = subprocess.run(["gh", "issue", "lock", seen["issue"]], capture_output=True, text=True)
+        seen["locked"] = done.returncode == 0
     if alerts:
         gh("issue", "comment", seen["issue"], text=f"@{USER} " + "\n\n---\n\n".join(alerts))
     save_state(seen, SEEN)

@@ -20,6 +20,10 @@ from compare_fast import (COST, HOUR, RULES, SWAP_LONG, SWAP_SHORT, futures_bars
 STATE = ROOT / "fast_paper_state.json"
 RULE = RULES["London breakout"]
 START_CASH = 10_000
+# US holidays when gold closes early or stays shut. A trade could miss its 20:00 UTC close.
+SHORT_DAYS = {"2026-12-24", "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26",
+              "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-11-26",
+              "2027-12-24", "2027-12-31"}
 LOCAL_HOURS = 7  # your clock is this many hours ahead of UTC
 
 
@@ -48,7 +52,14 @@ def step(s, bars):
         s["cash"] -= abs(s["qty"]) * bar.open * rate * nights * DAY_MS / YEAR_MS
         s["opened"] = bar.time
         side = (s["qty"] > 0) - (s["qty"] < 0)
-        if wanted[i - 1] == side:
+        target, prev = wanted[i - 1], bars[i - 1]
+        if side and prev.time // DAY_MS == s["entry_time"] // DAY_MS and prev.time // HOUR % 24 < 19:
+            target = side  # hold until evening, even if the feed revises this morning's prices
+        elif target and not side and (wanted[i - 2] == target if i > 1 else False):
+            target = 0  # the breakout came earlier and was only revealed by revised prices
+        if target and not side and stamp(bar.time)[:10] in SHORT_DAYS:
+            target = 0
+        if target == side:
             continue
         if side:
             price, size = bar.open * (1 - COST * side), abs(s["qty"])
@@ -58,7 +69,7 @@ def step(s, bars):
                                 "exit_time": bar.time, "entry": s["entry"], "exit": price, "qty": size,
                                 "pnl": profit})
             messages.append(f"{stamp(bar.time)} UTC: CLOSE at {price:,.2f}, profit {profit:+,.2f}")
-        side = wanted[i - 1]
+        side = target
         if side:
             price = bar.open * (1 + COST * side)
             s.update(before=s["cash"], qty=side * s["cash"] / price, entry=price,
@@ -74,39 +85,41 @@ def clock(hour):
     return f"{hour:02}:00 UTC ({(hour + LOCAL_HOURS) % 24:02}:00 your time)"
 
 
-def signal_plan(bars):
-    """Today's one signal as data. The last bar is still forming.
+def signal_plan(bars, s):
+    """Today's one signal as data. The last bar is still forming; s is the account.
 
     kind is wait (levels not ready), plan (levels set), trade (triggered) or none.
     """
     day = bars[-1].time // DAY_MS
     hour = bars[-1].time // HOUR % 24
-    today = [(b, side) for b, side in zip(bars[:-1], RULE(bars)) if b.time // DAY_MS == day]
-    night = [b for b, _ in today if b.time // HOUR % 24 < 7]
+    night = [b for b in bars[:-1] if b.time // DAY_MS == day and b.time // HOUR % 24 < 7]
     plan = {"kind": "wait", "day": day * DAY_MS, "high": None, "low": None, "side": None,
             "price": None, "time": None, "over": hour >= 20}
+    if stamp(day * DAY_MS)[:10] in SHORT_DAYS or hour >= 7 and not night:
+        return {**plan, "kind": "none"}
     if hour < 7:
         return plan
-    if not night:
-        return {**plan, "kind": "none"}
     plan.update(kind="none" if hour >= 15 else "plan", high=max(b.high for b in night),
                 low=min(b.low for b in night))
-    for i, (bar, side) in enumerate(today):
-        if side:
-            fill = today[i + 1][0].open if i + 1 < len(today) else bars[-1].open
-            return {**plan, "kind": "trade", "side": "long" if side > 0 else "short",
-                    "price": fill, "time": bar.time + HOUR}
+    trades = s["trades"][-1:]
+    if s["qty"]:
+        trades = [{"side": "long" if s["qty"] > 0 else "short", "entry": s["entry"],
+                   "entry_time": s["entry_time"]}]
+    if trades and trades[0]["entry_time"] // DAY_MS == day:
+        t = trades[0]
+        plan.update(kind="trade", side=t["side"], price=t["entry"], time=t["entry_time"],
+                    over=not s["qty"])
     return plan
 
 
-def daily_signal(bars):
+def daily_signal(bars, s):
     """Today's one signal in words."""
-    p = signal_plan(bars)
+    p = signal_plan(bars, s)
     text = f"Signal for {stamp(p['day'])[:10]}: "
     if p["kind"] == "wait":
         return text + f"WAIT. Today's levels are ready after {clock(7)}."
     if p["high"] is None:
-        return text + "NO TRADE. No morning prices (weekend or holiday)."
+        return text + "NO TRADE. The market is closed or closes early."
     if p["kind"] == "trade":
         return (text + f"{'BUY' if p['side'] == 'long' else 'SELL'} at about {p['price']:,.2f}, "
                 f"triggered at {clock(p['time'] // HOUR % 24)}. "
@@ -159,7 +172,7 @@ def paper(once):
             bars = futures_bars(min(725, int(away) + 7))
             s = s or new_account(bars[-1].time)
             messages = step(s, bars)
-            signal = daily_signal(bars)
+            signal = daily_signal(bars, s)
             if signal != s.get("signal"):
                 messages.append(signal)
                 s["signal"] = signal
