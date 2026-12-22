@@ -27,6 +27,7 @@ class ReportTest(unittest.TestCase):
         first = self.alerts([], position)
         self.assertEqual(len(first), 1)
         self.assertIn("SELL** at 3,600.00", first[0])
+        self.assertIn("No SL or TP", first[0])
         self.assertEqual(self.alerts([], position), [])
         second = self.alerts([t])
         self.assertEqual(len(second), 1)
