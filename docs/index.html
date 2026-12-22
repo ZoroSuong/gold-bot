@@ -34,6 +34,10 @@ header { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-i
 header h1 { font-size: 1.125rem; font-weight: 700; }
 .tag { background: var(--gold); color: #2a1703; border-radius: 3px; padding: 1px 9px; font-size: .9375rem; font-weight: 700; }
 #checked { margin-left: auto; font-size: .9375rem; color: var(--muted); }
+header nav { display: flex; gap: 8px; }
+header nav[hidden] { display: none; }
+header nav a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--gold); border-radius: 4px; background: var(--deep); font-weight: 600; text-decoration: none; }
+header nav a:hover { background: var(--gold); color: #2a1703; }
 #checked.late { color: var(--bad); font-weight: 600; }
 
 /* First screen: the price landscape */
@@ -119,7 +123,8 @@ footer p { max-width: 68ch; margin-bottom: 12px; }
 main[hidden] + footer { padding-top: 40px; }
 
 @media (max-width: 720px) {
-  #checked { margin-left: 0; width: 100%; }
+  #checked { margin-left: 0; order: 3; flex: 1 0 100%; }
+  header { gap: 8px 14px; } header nav { order: 2; flex: 1 0 100%; } header nav a { flex: 1; justify-content: center; }
   .levels { gap: 8px; }
   .levels dt { font-size: .875rem; gap: 5px; } .levels dt::before { width: 10px; }
   .sofar, .stages { grid-template-columns: 1fr 1fr; }
@@ -156,6 +161,7 @@ main[hidden] + footer { padding-top: 40px; }
   <h1>Gold Buddy</h1>
   <span class="tag">Fake money</span>
   <span id="checked" role="status">Loading…</span>
+  <nav id="jump" aria-label="Jump to" hidden><a href="#after">Position</a><a href="#history">History</a></nav>
 </header>
 <main hidden>
   <section id="signal">
@@ -200,8 +206,8 @@ main[hidden] + footer { padding-top: 40px; }
     <p class="lead" id="legend"></p>
     <div class="chart" id="equity"></div>
   </section>
-  <section class="band lit">
-    <h2>Closed trades</h2>
+  <section class="band lit" id="history" tabindex="-1" style="outline:0">
+    <h2>Trade history</h2>
     <p class="lead" id="trades-lead">Open a trade to see how it went from start to finish.</p>
     <div id="trades"></div>
   </section>
@@ -439,10 +445,12 @@ function showLive(accounts) {
   $("live").replaceChildren(...accounts.filter(a => a.position).map(a => {
     const t = a.position, profit = t.path.at(-1)[2], story = tradeStory(t, false);
     stories.push(story);
-    return el("section", { class: "live band" }, el("p", { class: "muted" }, `${a.name}, trade in progress. ${profitWord(profit)}:`),
+    return el("section", { class: "live band" }, el("p", { class: "muted" }, `${a.name}, open position. ${profitWord(profit)}:`),
       el("h2", { class: `money ${tone(profit)}` }, signed(profit)),
       el("p", { class: "muted" }, t.side === "long" ? "Bought: it wins if gold goes up." : "Sold: it wins if gold goes down."), ...story.parts);
   }));
+  if (!stories.length) $("live").replaceChildren(el("section", { class: "band" }, el("h2", {}, "No open position"),
+    el("p", { class: "lead" }, "When a bot buys or sells, the trade shows here until it closes.")));
   stories.forEach(s => s.draw());
 }
 
@@ -713,6 +721,7 @@ calm.addEventListener("change", wake);
 
 function render() {
   document.querySelector("main").hidden = false;
+  $("jump").hidden = false;
   const s = data.signal;
   showSignal(s);
   lineChart($("price"), {
