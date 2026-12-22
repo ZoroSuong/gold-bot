@@ -38,10 +38,14 @@ using two price sources. The best one in the early years did not stay best on ei
 keeps its original strategy. It had the steadiest results for its risk after 2016, but low returns.
 No strategy earned more than simply holding gold after 2016, even when holding pays overnight swap.
 
-## Starting automatically
+## Running in the cloud
 
-`start_bot.cmd` opens both paper bots in minimized windows. A copy in the Windows Startup folder
-(`Win+R`, then `shell:startup`) runs it at every sign-in. Delete that copy to turn this off.
+GitHub runs both bots about once an hour (`.github/workflows/bots.yml`), whether or not the PC is on.
+Each run catches up on missed prices and saves the accounts and `STATUS.md` in this repository.
+
+- **See results:** open `STATUS.md` on GitHub, or double-click `check_bots.cmd` on the PC.
+- **Do not run `paper` on the PC too**, or there will be two different sets of results.
+- **Stop it:** GitHub > Actions > Paper bots > menu > Disable workflow.
 
 ## Fast bot (experiment, unproven)
 
