@@ -5,7 +5,7 @@
   "entry_time": null,
   "before": 10000,
   "opened": 1797922800000,
-  "price": 3610.39990234375,
+  "price": 3611.800048828125,
   "trades": [],
   "signal": "Signal for 2026-12-22: BUY if an hour closes above 3,644.70, SELL if one closes below 3,607.60. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade."
 }
