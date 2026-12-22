@@ -126,6 +126,9 @@ def main():
     if not seen.get("locked"):  # only the owner and the bot may comment
         done = subprocess.run(["gh", "issue", "lock", seen["issue"]], capture_output=True, text=True)
         seen["locked"] = done.returncode == 0
+    if not seen.get("site"):
+        alerts.append("Your website is online: https://zorosuong.github.io/gold-bot/")
+        seen["site"] = True
     if alerts:
         gh("issue", "comment", seen["issue"], text=f"@{USER} " + "\n\n---\n\n".join(alerts))
     save_state(seen, SEEN)
