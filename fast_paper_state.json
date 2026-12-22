@@ -1,11 +1,11 @@
 {
-  "cash": 10000.0,
-  "qty": 0.0,
-  "entry": 0.0,
-  "entry_time": null,
-  "before": 10000,
-  "opened": 1797930000000,
-  "price": 3605.60009765625,
+  "cash": 20000.0,
+  "qty": -2.775634910525882,
+  "entry": 3602.7793,
+  "entry_time": 1797933600000,
+  "before": 10000.0,
+  "opened": 1797933600000,
+  "price": 3604.39990234375,
   "trades": [],
-  "signal": "Signal for 2026-12-22: BUY if an hour closes above 3,644.70, SELL if one closes below 3,607.60. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade."
+  "signal": "Signal for 2026-12-22: SELL at about 3,602.78, triggered at 10:00 UTC (17:00 your time). Close it at 20:00 UTC (03:00 your time)."
 }
