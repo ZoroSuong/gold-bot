@@ -4,7 +4,7 @@ import unittest
 from bot import DAY_MS, Account, Bar
 from compare_fast import HOUR
 from fast_bot import new_account
-from site_data import build, thin
+from site_data import build, thin, trade_path
 
 
 class SiteDataTest(unittest.TestCase):
@@ -28,6 +28,27 @@ class SiteDataTest(unittest.TestCase):
         self.assertEqual((data["bars"], data["signal"]), (old["bars"], old["signal"]))
         self.assertEqual(len(data["equity"]), 2)
         self.assertFalse(data["ok"])
+
+    def test_trade_path_from_start_to_finish(self):
+        t0 = 1_704_153_600_000
+        prices = [100, 99, 98, 97, 101, 96, 95]
+        bars = [Bar(t0 + h * HOUR, p, p, p, p) for h, p in enumerate(prices)]
+        trade = {"side": "short", "entry": 100.0, "qty": 2.0, "entry_time": t0 + HOUR}
+        live = trade_path(trade, [], bars[:4], t0 + 3 * HOUR + 600_000)
+        self.assertEqual(live, [[t0 + HOUR, 100, 0], [t0 + 2 * HOUR, 99, 2],
+                                [t0 + 3 * HOUR, 98, 4], [t0 + 3 * HOUR + 600_000, 97, 6]])
+        closed = {**trade, "exit_time": t0 + 6 * HOUR, "exit": 96.0, "pnl": 7.5}
+        # The early hours are no longer in the fetched prices and come from the saved path.
+        path = trade_path(closed, live, bars[3:], t0 + 9 * HOUR)
+        self.assertEqual([p[2] for p in path], [0, 2, 4, 6, -2, 7.5])
+        self.assertEqual(path[-1][0], t0 + 6 * HOUR)
+
+    def test_open_fast_trade_reaches_the_website(self):
+        self.fast.update(qty=-2.0, entry=101.0, entry_time=self.bars[5].time, cash=10202.0)
+        data = build(self.fast, self.slow, self.bars, {}, self.bars[-1].time + 60_000, True)
+        json.dumps(data)
+        path = data["accounts"][0]["position"]["path"]
+        self.assertEqual((path[0][2], path[-1][2]), (0, 2))
 
     def test_old_history_is_thinned(self):
         history = [[self.now - h * HOUR, h, h] for h in range(24 * 40, -1, -1)]

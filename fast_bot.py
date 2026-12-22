@@ -51,11 +51,11 @@ def step(s, bars):
         if wanted[i - 1] == side:
             continue
         if side:
-            price = bar.open * (1 - COST * side)
+            price, size = bar.open * (1 - COST * side), abs(s["qty"])
             s["cash"], s["qty"] = s["cash"] + s["qty"] * price, 0.0
             profit = s["cash"] - s["before"]
             s["trades"].append({"side": "long" if side > 0 else "short", "entry_time": s["entry_time"],
-                                "exit_time": bar.time, "entry": s["entry"], "exit": price,
+                                "exit_time": bar.time, "entry": s["entry"], "exit": price, "qty": size,
                                 "pnl": profit})
             messages.append(f"{stamp(bar.time)} UTC: CLOSE at {price:,.2f}, profit {profit:+,.2f}")
         side = wanted[i - 1]

@@ -91,6 +91,19 @@ footer p { max-width: 70ch; margin-bottom: 8px; }
   #checked { margin-left: 0; width: 100%; }
   .levels div { padding-left: 10px; }
 }
+.live .money { margin-top: 4px; }
+.live + .live { margin-top: 0; }
+.stages { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px 16px; margin: 16px 0 0; }
+.stages dt { color: var(--muted); font-size: .875rem; } .stages dd { margin: 0; font-weight: 600; }
+.trade { border-bottom: 1px solid var(--line); margin: 0; font-size: 1rem; }
+.trade:last-child { border-bottom: 0; }
+.trade > summary { display: flex; align-items: center; gap: 12px; width: 100%; padding-block: 13px; color: var(--ink); list-style: none; }
+.trade > summary::-webkit-details-marker { display: none; }
+.trade > summary::before { content: ""; width: 7px; height: 7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(-45deg); flex: none; }
+.trade[open] > summary::before { transform: rotate(45deg); }
+.trade > summary b { margin-left: auto; font-weight: 650; }
+.trade .body { padding: 0 0 20px; }
+@media (max-width: 520px) { .stages { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -111,6 +124,7 @@ footer p { max-width: 70ch; margin-bottom: 8px; }
     </dl>
     <div class="chart" id="price"></div>
   </section>
+  <div id="live"></div>
   <div class="accounts" id="accounts"></div>
   <section>
     <h2>Account value</h2>
@@ -119,6 +133,7 @@ footer p { max-width: 70ch; margin-bottom: 8px; }
   </section>
   <section>
     <h2>Closed trades</h2>
+    <p class="small muted">Tap a trade to see how it went from start to finish.</p>
     <div id="trades"></div>
   </section>
 </main>
@@ -188,7 +203,7 @@ function showSignal(s) {
   $("now").textContent = num(data.price);
 }
 
-function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false }) {
+function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null }) {
   box.replaceChildren();
   const W = Math.max(280, box.clientWidth), H = height, L = 4, R = 62, T = 14, B = 26;
   const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value));
@@ -217,7 +232,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     root.append(svg("line", { x1: L, x2: W - R, y1: y(g.value), y2: y(g.value), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     root.append(svg("text", { x: W - R + 8, y: y(g.value) + 4, class: "strong" }, g.label));
   }
-  const wide = t1 - t0 > 3 * DAY, count = W < 500 ? 3 : 5;
+  const wide = t1 - t0 > 3 * DAY, count = Math.min(W < 500 ? 3 : 5, skipClosed ? Math.max(2, Math.ceil(points.length / 2)) : 9);
   for (let i = 0; i < count; i++) {
     const t = skipClosed ? points[Math.round((points.length - 1) * i / (count - 1))][0] : t0 + (t1 - t0) * i / (count - 1);
     root.append(svg("text", { x: x(t), y: H - 6, "text-anchor": i === 0 ? "start" : i === count - 1 ? "end" : "middle" },
@@ -239,7 +254,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     const p = points[index], px = x(p[0]);
     cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
     tip.replaceChildren(...series.map((s, k) => el("div", {}, el("span", { class: "key", style: `background:${s.color}` }),
-      el("b", {}, s.format(p[k + 1])), s.name)), el("div", { class: "muted" }, `${date(p[0])}, ${time(p[0])}`));
+      el("b", {}, s.format(p[k + 1])), s.name)), el("div", { class: "muted" }, `${date(p[0])}, ${time(p[0])}` + (note ? ` · ${note(index)}` : "")));
     tip.hidden = false;
     const scale = root.clientWidth / W, w = tip.offsetWidth;
     tip.style.left = Math.max(0, Math.min(box.clientWidth - w, px * scale + (px * scale > box.clientWidth / 2 ? -w - 12 : 12))) + "px";
@@ -270,7 +285,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
 function showAccounts(accounts) {
   $("accounts").replaceChildren(...accounts.map(a => {
     const change = a.equity - a.start, won = a.trades.filter(t => t.pnl > 0).length, n = a.trades.length;
-    const tone = change > .005 ? "good" : change < -.005 ? "bad" : "muted";
+    const mood = change > .005 ? "good" : change < -.005 ? "bad" : "muted";
     const p = a.position;
     const facts = el("dl", { class: "facts" });
     const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
@@ -279,7 +294,7 @@ function showAccounts(accounts) {
     fact("Closed trades", n ? `${n} (${won} won, ${n - won} lost)` : "None yet");
     const card = el("section", {}, el("h2", {}, a.name), el("p", { class: "small muted" }, a.about),
       el("p", { class: "money" }, usd(a.equity)),
-      el("p", { class: tone }, Math.abs(change) < .005 ? "No change yet" : `${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`), facts);
+      el("p", { class: mood }, Math.abs(change) < .005 ? "No change yet" : `${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`), facts);
     if (a.key === "fast") {
       const fill = el("i");
       fill.style.width = Math.min(100, n / TRADES_NEEDED * 100) + "%";
@@ -302,13 +317,64 @@ function showEquity() {
   lineChart($("equity"), { points: data.equity, series, height: 220, label: "Value of both practice accounts over time" });
 }
 
+const tone = v => v > 0 ? "good" : v < 0 ? "bad" : "muted";
+
+/* The whole trade: entry, best and worst moments, the end, and a profit chart. */
+function tradeStory(t, closed) {
+  const box = el("div", { class: "chart" }), path = t.path, last = path.at(-1);
+  const pick = better => path.reduce((a, b) => better(b[2], a[2]) ? b : a);
+  const best = pick((a, b) => a > b), worst = pick((a, b) => a < b);
+  const stages = el("dl", { class: "stages" });
+  const stage = (name, value, at) => stages.append(el("div", {}, el("dt", {}, name), el("dd", {}, value), el("dt", {}, at)));
+  const when = p => `${date(p[0])}, ${time(p[0])}`;
+  stage("Start", `${t.side === "long" ? "Bought" : "Sold"} at ${num(t.entry)}`, when(path[0]));
+  stage("Best moment", signed(best[2]), when(best));
+  stage("Worst moment", signed(worst[2]), when(worst));
+  stage(closed ? "End" : "Now", closed ? `Closed at ${num(t.exit)}` : `Gold at ${num(last[1])}`, when(last));
+  const draw = () => {
+    if (path.length < 2) box.replaceChildren(el("p", { class: "muted" }, "The chart starts after the next hourly check."));
+    else lineChart(box, { points: path.map(p => [p[0], p[2]]), height: 220, skipClosed: true,
+      series: [{ name: "profit or loss", color: "var(--gold)", format: signed }],
+      guides: [{ value: 0, label: "Entry" }], note: i => `gold ${num(path[i][1])}`,
+      label: "Profit or loss in fake money for each hour of this trade" });
+  };
+  return { parts: [stages, box], draw };
+}
+
+function showLive(accounts) {
+  const stories = [];
+  $("live").replaceChildren(...accounts.filter(a => a.position).map(a => {
+    const t = a.position, profit = t.path.at(-1)[2], story = tradeStory(t, false);
+    stories.push(story);
+    return el("section", { class: "live" }, el("p", { class: "muted" }, `${a.name}, trade in progress`),
+      el("h2", { class: `money ${tone(profit)}` }, signed(profit)),
+      el("p", { class: "muted" }, t.side === "long" ? "Bought: it wins if gold goes up." : "Sold: it wins if gold goes down."), ...story.parts);
+  }));
+  stories.forEach(s => s.draw());
+}
+
+const opened = new Set();
 function showTrades(accounts) {
-  const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name }))).sort((a, b) => b.exit_time - a.exit_time);
-  $("trades").replaceChildren(all.length
-    ? table(["Closed", { text: "Result", n: true }, "Side", { text: "In", n: true }, { text: "Out", n: true }, "Bot"],
-      all.map(t => [date(t.exit_time), { text: signed(t.pnl), n: true, tone: t.pnl > 0 ? "good" : "bad" }, sideWord(t.side),
-        { text: num(t.entry), n: true }, { text: num(t.exit), n: true }, t.bot]))
-    : el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first result appears here after a position closes."));
+  const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name, id: a.key + t.entry_time }))).sort((a, b) => b.exit_time - a.exit_time);
+  if (!all.length) {
+    $("trades").replaceChildren(el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first one appears here after a position closes."));
+    return;
+  }
+  $("trades").replaceChildren(...all.map(t => {
+    const body = el("div", { class: "body" });
+    const item = el("details", { class: "trade" }, el("summary", {}, el("span", {}, `${date(t.exit_time)} · ${sideWord(t.side)}`),
+      el("span", { class: "small muted" }, t.bot), el("b", { class: tone(t.pnl) }, signed(t.pnl))), body);
+    item.addEventListener("toggle", () => {
+      opened[item.open ? "add" : "delete"](t.id);
+      if (item.open && !body.childElementCount) {
+        const story = tradeStory(t, true);
+        body.append(...story.parts);
+        story.draw();
+      }
+    });
+    if (opened.has(t.id)) item.open = true;
+    return item;
+  }));
 }
 
 function showChecked() {
@@ -330,6 +396,7 @@ function render() {
     guides: s.high === null ? [] : [{ value: s.high, label: "Buy" }, { value: s.low, label: "Sell" }],
     label: "Hourly gold price for the last day or two, with today's buy and sell levels",
   });
+  showLive(data.accounts);
   showAccounts(data.accounts);
   showEquity();
   showTrades(data.accounts);

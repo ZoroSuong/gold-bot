@@ -32,7 +32,7 @@ def account(state):
     else:
         s, trades, entry, stop = state, state["trades"], state["entry"], None
     position = {"side": "long" if s["qty"] > 0 else "short", "entry": entry, "stop": stop,
-                "entry_time": s["entry_time"]} if s["qty"] else None
+                "entry_time": s["entry_time"], "qty": abs(s["qty"])} if s["qty"] else None
     return trades, position
 
 
