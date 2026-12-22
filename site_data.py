@@ -87,7 +87,7 @@ def build(fast, slow, bars, old, now, ok):
     return {"checked": now, "ok": ok, "price": price,
             "signal": signal_plan(bars, fast) if bars
             else add_trade(old["signal"], fast) if old.get("signal") else None,
-            "bars": ([[b.time, b.close, b.high, b.low] for b in bars[-HOURS_SHOWN:]]
+            "bars": ([[b.time, b.close, b.high, b.low, b.open] for b in bars[-HOURS_SHOWN:]]
                      if bars else old.get("bars", [])),
             "accounts": accounts, "equity": thin(history, now)}
 

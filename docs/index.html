@@ -2,85 +2,164 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#061a1f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Follow two practice gold trading bots: today's signal, the open trade and every result. Fake money only.">
+<meta name="theme-color" content="#f2f4f9">
 <meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
 <title>Gold Buddy</title>
 <meta name="apple-mobile-web-app-title" content="Gold Buddy">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 9h14l6 15H3z' fill='%23c08a1e'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232864ed'/%3E%3Cpath d='M11 10h10l5 13H6z' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap">
+<script>document.documentElement.classList.add("js"); try { if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}</script>
 <style>
 :root {
+  color-scheme: light;
+  --bg: #f2f4f9; --surface: #fff; --sunk: #f6f7fb; --ink: #131722; --ink-2: #3a4050; --muted: #636876; --soft: #7a7f91; --line: #e2e5ee; --line-2: #d2d6e1;
+  --brand: #2864ed; --brand-ink: #1f55d0; --wash: #e9f0fe;
+  --good: #1f7a5c; --bad: #bb3d55; --up: #8ccbbb; --up-edge: #2f8679; --down: #8a54b8; --down-edge: #6d3c99; --fast: #2864ed; --slow: #c2611c;
+  --glass: rgb(255 255 255 / .8); --glass-line: rgb(255 255 255 / .9);
+  --lift: 0 1px 2px rgb(19 23 34 / .04), 0 6px 20px rgb(19 23 34 / .05); --float: 0 1px 2px rgb(19 23 34 / .04), 0 10px 30px rgb(19 23 34 / .1);
+  --blue: linear-gradient(135deg, #1b45c0, #2864ed 55%, #3472ee);
+  --gap: clamp(16px, 2.4vw, 24px);
+  --text: "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+[data-theme="dark"] {
   color-scheme: dark;
-  --deep: #061a1f; --bg: #0a252b; --surface: #0f3239; --ink: #f3ede0; --muted: #a9c0bf; --line: #24474d;
-  --gold: #ffb765; --good: #8fe3b4; --bad: #ff9f8c; --fast: #79c0f5; --slow: #ef9468;
-  --buy: #a5eadd; --sell: #b3bdff; --head: 64px;
-  --gap: clamp(20px, 5vw, 72px);
-  --text: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --huge: "Avenir Next Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --bg: #0c0e13; --surface: #171a21; --sunk: #1d2029; --ink: #f1f3f8; --ink-2: #d1d4dc; --muted: #a0a6b3; --soft: #868d9c; --line: #262a36; --line-2: #343a49;
+  --brand-ink: #8db5ff; --wash: #16223f;
+  --good: #68cabc; --bad: #ff94a5; --up: #3f8f80; --up-edge: #68cabc; --down: #8d5cba; --down-edge: #b88be0; --fast: #7aa8ff; --slow: #f09a5e;
+  --glass: rgb(23 26 33 / .82); --glass-line: rgb(255 255 255 / .09);
+  --lift: 0 1px 2px rgb(0 0 0 / .3), 0 6px 20px rgb(0 0 0 / .22); --float: 0 2px 6px rgb(0 0 0 / .3), 0 14px 36px rgb(0 0 0 / .4);
 }
 * { box-sizing: border-box; }
-html { background: var(--deep); -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.5 var(--text); font-variant-numeric: tabular-nums; overflow-x: clip; }
-h1, h2, h3, p, dl, dd { margin: 0; }
-h2, .huge { font-family: var(--huge); font-stretch: 75%; font-weight: 600; letter-spacing: -.015em; line-height: .92; }
-h2 { font-size: clamp(2.75rem, 1.6rem + 5vw, 6.5rem); text-wrap: balance; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink-2); font: 1.0625rem/1.6 var(--text); font-variant-numeric: tabular-nums; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, dl, dd, ol { margin: 0; padding: 0; }
+h2 { color: var(--ink); font-size: clamp(2.125rem, 4vw, 3.25rem); font-weight: 700; letter-spacing: -.026em; line-height: 1.05; text-wrap: balance; }
+h2 span { display: block; color: var(--soft); }
+h2.big, .mid-head h2, .head h2 { font-size: clamp(2.125rem, 4.7vw, 3.75rem); }
+h3 { color: var(--ink); font-size: 1.5rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+[hidden] { display: none !important; }
+b, strong { color: var(--ink); }
 .muted { color: var(--muted); } .small { font-size: .9375rem; }
 .good { color: var(--good); } .bad { color: var(--bad); }
-canvas { display: block; pointer-events: none; }
 a { color: inherit; }
-a:focus-visible, .chart svg:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:is(a, button, summary, input, svg):focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.wrap { max-width: 1248px; margin: 0 auto; padding: 0 var(--gap); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--lift); padding: clamp(20px, 2.2vw, 28px); min-width: 0; }
+.over { color: var(--brand-ink); font-size: .78125rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 16px; }
+.lead { color: var(--muted); max-width: 46ch; font-size: 1.125rem; line-height: 1.55; margin-top: 18px; text-wrap: pretty; }
+.part { padding: clamp(60px, 8vw, 104px) 0; }
+#how { padding-bottom: 0; }
+.mid-head { text-align: center; margin-bottom: 44px; } .mid-head .lead { margin-inline: auto; }
+.split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 90px); align-items: center; }
+.split.top { align-items: start; }
+.icon { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 20px; height: 20px; flex: none; }
 
-header { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 18px var(--gap) 10px; }
-header h1 { font-size: 1.125rem; font-weight: 700; }
-.tag { background: var(--gold); color: #2a1703; border-radius: 3px; padding: 1px 9px; font-size: .9375rem; font-weight: 700; }
-#checked { margin-left: auto; font-size: .9375rem; color: var(--muted); }
-header nav { display: flex; gap: 8px; }
-header nav[hidden] { display: none; }
-header nav a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--gold); border-radius: 4px; background: var(--deep); font-weight: 600; text-decoration: none; }
-header nav a:hover { background: var(--gold); color: #2a1703; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); color: var(--ink); font-size: 1.03rem; font-weight: 600; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; transition: transform .2s, background .2s, box-shadow .2s; }
+.btn:hover { background: var(--sunk); transform: translateY(-1px); } .btn:active { transform: scale(.98); }
+.btn:not(.main):hover { border-color: var(--brand); color: var(--brand-ink); transform: none; }
+.btn.main { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 6px 16px rgb(40 100 237 / .24); }
+.btn.main:hover { background: #1f58dc; }
+.btn.slim { min-height: 44px; padding: 0 16px; border-radius: 13px; font-size: .97rem; }
+.btn .icon { width: 18px; height: 18px; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; color: var(--brand-ink); font-weight: 600; text-decoration: none; } .link .icon { width: 16px; height: 16px; }
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Floating glass bar */
+header { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 10; max-width: 1248px; margin: 12px auto 0; padding: 0 var(--gap); }
+.bar { display: flex; align-items: center; gap: 10px; height: 64px; padding: 0 10px 0 14px; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); border: 1px solid var(--glass-line); border-radius: 22px; box-shadow: var(--float); }
+.logo { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.16rem; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+.logo svg { width: 39px; height: 39px; }
+.tag { color: var(--brand-ink); background: var(--wash); border-radius: 99px; padding: 2px 10px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.bar nav { display: flex; gap: 2px; margin: 0 auto; }
+.bar nav a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 11px; text-decoration: none; color: var(--muted); font-size: .94rem; font-weight: 500; white-space: nowrap; transition: color .2s, background .2s; }
+.bar nav a:hover { color: var(--ink); }
+.bar nav a[aria-current] { color: var(--brand-ink); background: var(--wash); }
+.theme { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 13px; color: var(--ink-2); }
+.theme:hover { background: var(--wash); }
+.theme .sun, [data-theme="dark"] .theme .moon { display: none; } [data-theme="dark"] .theme .sun { display: block; }
+.tabs { display: none; }
+
+/* First screen */
+.hero { position: relative; text-align: center; padding-top: 76px; }
+.hero::before { content: ""; position: absolute; inset: -80px 0 auto; height: 620px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 56px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 56px 100%;
+  -webkit-mask: radial-gradient(closest-side, rgb(0 0 0 / .85), transparent); mask: radial-gradient(closest-side, rgb(0 0 0 / .85), transparent); }
+#status { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 4px 16px 4px 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--lift); font-size: .9rem; color: var(--ink); text-align: left; }
+#day { background: var(--wash); color: var(--brand-ink); border-radius: 99px; padding: 2px 11px; font-weight: 600; flex: none; }
+#checked { padding-block: 2px; } #checked:first-child, #day[hidden] + #checked { padding-left: 11px; }
 #checked.late { color: var(--bad); font-weight: 600; }
+#headline { font-size: clamp(2.75rem, 7.2vw, 5.5rem); font-weight: 700; letter-spacing: -.03em; line-height: 1; margin: 28px 0 22px; }
+#headline span { color: var(--brand); } [data-theme="dark"] #headline span { color: #5d93ff; }
+#detail { max-width: 540px; margin: 0 auto; font-size: clamp(1.0625rem, 1rem + .4vw, 1.24rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+.dots { margin-top: 20px; color: var(--soft); font-size: .9rem; font-weight: 500; } .dots i { font-style: normal; padding: 0 7px; }
 
-/* First screen: the price landscape */
-#signal { position: relative; display: flex; flex-direction: column; min-height: calc(100vh - var(--head)); min-height: calc(100svh - var(--head)); padding: 0 var(--gap); }
-#signal::before { content: ""; position: absolute; inset: calc(-1 * var(--head)) 0 0; background: linear-gradient(#061a1f, #0d343a 46%, #0a252b); }
-#land { position: absolute; left: 0; top: calc(-1 * var(--head)); width: 100%; height: calc(100% + var(--head)); }
-#signal > :not(canvas) { position: relative; }
-#day { margin-top: clamp(8px, 3svh, 36px); }
-#headline { font-size: clamp(3.5rem, min(13.5vw, 16.5svh), 13rem); max-width: 9em; margin: 6px 0 16px; line-height: .94; }
-#detail { max-width: 44ch; width: fit-content; color: #dfe9e6; background: rgb(6 26 31 / .72); box-shadow: 0 0 16px 12px rgb(6 26 31 / .72); }
-#open { margin-top: 24px; display: grid; gap: 10px; justify-items: start; }
-#open a { padding-top: 10px; text-decoration: none; background: #061a1f; box-shadow: 0 0 0 8px #061a1f; border-bottom: 2px solid var(--gold); padding-bottom: 3px; }
-#open b { font: 600 1.5rem/1 var(--huge); font-stretch: 75%; margin: 0 .2em; }
-.levels { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin: auto calc(-1 * var(--gap)) 0; padding: 48px var(--gap) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(6 26 31 / .88) 45%, var(--bg)); }
-.space { flex: 1 0 clamp(90px, 19svh, 380px); }
-.levels dt { font-size: .9375rem; color: #cfdcd9; display: flex; align-items: center; gap: 7px; }
-.levels dt::before { content: ""; width: 16px; height: 3px; background: var(--c); }
-.levels .point::before { width: 9px; height: 9px; border-radius: 50%; }
-.levels dd { font: 600 clamp(1.7rem, 1rem + 3vw, 3.75rem)/1.05 var(--huge); font-stretch: 75%; }
+/* App window with a phone in front */
+.stage { position: relative; margin-top: 60px; text-align: left; }
+.window { width: 88%; padding: 0; overflow: hidden; border-radius: 18px; box-shadow: var(--float); }
+.strip { display: flex; align-items: center; gap: 7px; padding: 7px 9px; font-size: .75rem; font-weight: 600; color: var(--soft); border-bottom: 1px solid var(--line); }
+.strip i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); } .strip i:last-of-type { margin-right: 7px; }
+.inside { display: grid; grid-template-columns: 172px minmax(0, 1fr); }
+.side { border-right: 1px solid var(--line); padding: 16px 9px; font-size: .9rem; }
+.side .logo { font-size: .97rem; padding: 0 8px 14px; } .side .logo svg { width: 27px; height: 27px; }
+.side a { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 11px; border-radius: 12px; text-decoration: none; color: var(--ink-2); font-weight: 500; }
+.side a:hover { background: var(--sunk); } .side a:first-of-type { background: var(--wash); color: var(--brand-ink); }
+.side .icon { width: 17px; height: 17px; }
+.pane { padding: 16px 120px 10px 18px; min-width: 0; }
+.quote { display: flex; align-items: center; gap: 11px; line-height: 1.25; }
+.quote .au { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #f8ecd2; color: #7c5410; font-weight: 700; font-size: .94rem; }
+.quote > :last-child { margin-left: auto; text-align: right; }
+#now { color: var(--ink); font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.pane .chart { margin-top: 12px; }
+.under { display: flex; justify-content: space-between; gap: 20px; margin: 62px 4px 0; color: var(--soft); font-size: .875rem; font-weight: 500; }
 
-/* The pinned trade */
-#story { position: relative; height: 250vh; height: 250svh; background: linear-gradient(var(--bg), var(--deep) 20%, var(--deep) 85%, var(--bg)); }
-#stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; padding: clamp(18px, 4svh, 44px) var(--gap) 22px; }
-#ride { position: absolute; inset: 0; width: 100%; height: 100%; }
-#stage > :not(canvas) { position: relative; }
-.top { display: flex; justify-content: space-between; gap: 20px; }
-.top a { flex: none; align-self: start; padding: 12px 0; margin-top: -12px; text-underline-offset: 4px; }
-#big { font-size: min(calc(86vw / (var(--n, 8) * .5)), 33svh); line-height: 1; margin: 1.5svh 0 0 -.03em; white-space: nowrap; }
-#word { font-size: clamp(1.125rem, 1rem + .8vw, 1.75rem); font-weight: 600; }
-.sofar { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px 20px; margin: auto calc(-1 * var(--gap)) -22px; padding: 60px var(--gap) 24px; background: linear-gradient(transparent, rgb(6 26 31 / .9) 45%); }
-.sofar dt { color: var(--muted); font-size: .9375rem; } .sofar dd { font: 600 clamp(1.5rem, 1rem + 1.6vw, 2.5rem)/1.1 var(--huge); font-stretch: 75%; }
+.phone { --k: 1; width: 252px; flex: none; border: 7px solid #10131a; border-radius: 42px; background: var(--bg); overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / .25), 0 26px 60px rgb(19 23 34 / .26); display: flex; flex-direction: column; aspect-ratio: 9 / 18.6; text-align: left; line-height: 1.35; color: var(--ink-2); }
+.stage .phone { position: absolute; right: 0; bottom: -46px; }
+.phone .top { display: flex; justify-content: space-between; align-items: center; padding: 11px 20px 5px; font-size: .75rem; font-weight: 600; color: var(--ink); }
+.phone .top i { width: 20px; height: 10px; border-radius: 3px; border: 1px solid currentColor; box-shadow: inset 0 0 0 1.5px var(--bg), inset 20px 0 0 currentColor; }
+.phone .logo { font-size: .875rem; padding: 6px 13px 10px; gap: 7px; } .phone .logo svg { width: 24px; height: 24px; }
+.screen { flex: 1; padding: 0 11px; display: flex; flex-direction: column; gap: 9px; min-height: 0; overflow: hidden; }
+.blue { position: relative; overflow: hidden; border-radius: 17px; padding: 15px; color: #fff; background: var(--blue); font-size: .75rem; }
+.blue::before, .banner::before, .plan.pro::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 100% 44px, linear-gradient(90deg, rgb(255 255 255 / .08) 1px, transparent 1px) 0 0 / 44px 100%; -webkit-mask: linear-gradient(160deg, #000 10%, transparent 78%); mask: linear-gradient(160deg, #000 10%, transparent 78%); }
+.blue > *, .banner > *, .plan.pro > * { position: relative; }
+.blue strong { display: block; color: #fff; font-size: 1.72rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; margin: 2px 0 9px; }
+.mini { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.mini div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 11px; font-size: .75rem; color: var(--muted); min-width: 0; }
+.mini strong { display: block; font-size: 1.06rem; letter-spacing: -.02em; }
+.mini .wide { grid-column: 1 / -1; } .mini strong.good { color: var(--good); } .mini strong.bad { color: var(--bad); }
+.phone .foot { display: grid; grid-template-columns: repeat(4, 1fr); margin: 9px 9px 11px; padding: 8px 4px; border-radius: 19px; background: var(--surface); border: 1px solid var(--line); color: var(--soft); }
+.phone .foot span { display: grid; place-items: center; height: 26px; border-radius: 12px; } .phone .foot .on { color: var(--brand-ink); background: var(--wash); }
+.phone .foot .icon { width: 16px; height: 16px; }
 
-.band { padding: clamp(64px, 12svh, 140px) var(--gap); }
-.band > .lead { margin-top: 14px; max-width: 58ch; color: var(--muted); }
-.chart { position: relative; margin-top: 28px; }
+.facts-row { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; padding: 0; overflow: hidden; text-align: left; }
+.facts-row div { padding: 22px 26px; } .facts-row div + div { border-left: 1px solid var(--line); }
+.facts-row dt { color: var(--soft); font-size: .72rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.facts-row dd { color: var(--ink); font-weight: 600; letter-spacing: -.01em; margin-top: 4px; }
+
+/* Three connected steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; list-style: none; }
+.steps li { position: relative; padding: 20px; border-radius: 20px; }
+.steps li + li::before { content: ""; position: absolute; right: 100%; top: 50px; width: 23px; height: 2px; background: #8fb2fb; }
+.tile { width: 56px; height: 56px; border-radius: 15px; display: grid; place-items: center; color: #fff; background: linear-gradient(145deg, #6f8df0, #2747bd); box-shadow: 0 6px 14px rgb(40 80 200 / .25); margin-bottom: 24px; } .tile .icon { width: 26px; height: 26px; }
+.tile.b { background: linear-gradient(145deg, #5d93ff, #1e54d3); } .tile.c { background: linear-gradient(145deg, #45a39c, #15707a); }
+.steps small { display: block; color: var(--soft); font-size: .72rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.steps h3 { font-size: 1.16rem; margin: 5px 0 6px; } .steps p { color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+
+.chart { position: relative; margin-top: 22px; }
 .chart svg { display: block; width: 100%; touch-action: pan-y; }
 .chart text { fill: var(--muted); font-size: 13px; }
 .chart text.strong { fill: var(--ink); font-weight: 600; }
-.tip { position: absolute; top: 0; pointer-events: none; white-space: nowrap; font-size: .875rem; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 7px 11px; z-index: 2; }
+.tip { position: absolute; top: 0; pointer-events: none; white-space: nowrap; font-size: .875rem; line-height: 1.5; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--float); padding: 8px 12px; z-index: 2; }
 .tip b { font-size: 1rem; margin-right: 6px; }
-.key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 8px; }
-details { margin-top: 10px; font-size: .9375rem; }
-summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 12px; }
+.key { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+.chart details { margin-top: 4px; font-size: .9375rem; }
+.chart summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 10px; }
 details .scroll { max-height: 280px; overflow: auto; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -88,134 +167,236 @@ th { text-align: left; font-weight: 500; color: var(--muted); }
 th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th.n, td.n { text-align: right; } th:last-child, td:last-child { padding-right: 0; }
 
-.live + .live { padding-top: 0; }
-.live .money { font-size: clamp(3.5rem, 2rem + 6vw, 7.5rem); margin: 8px 0 12px; }
-.stages { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 18px 24px; margin-top: 32px; }
-.stages dt { color: var(--muted); font-size: .9375rem; } .stages dd { font-weight: 650; font-size: 1.125rem; }
+/* One trade, from start to end */
+#live { display: grid; gap: 20px; }
+.what { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; } .what .tile { margin: 0; width: 46px; height: 46px; border-radius: 13px; }
+.now { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; }
+.money { color: var(--ink); font-weight: 700; font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); letter-spacing: -.035em; line-height: 1.1; font-variant-numeric: proportional-nums; }
+.money.good { color: var(--good); } .money.bad { color: var(--bad); }
+.now .money { font-size: clamp(3.1rem, 2.2rem + 4vw, 5.2rem); }
+.player { display: flex; align-items: center; gap: 14px; flex: 1 1 280px; max-width: 460px; }
+.player input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--brand); }
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
+.stages div { background: var(--sunk); border: 1px solid var(--line); border-radius: 15px; padding: 13px 15px; }
+.stages dt { color: var(--muted); font-size: .9rem; } .stages dd { color: var(--ink); font-weight: 600; }
 
-.accounts { display: grid; grid-template-columns: 1fr 1fr; background: var(--deep); }
-.accounts section { padding: clamp(56px, 10svh, 120px) var(--gap); min-width: 0; }
-.accounts section + section { border-left: 1px solid var(--line); }
-.accounts h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); margin-bottom: 8px; }
-.accounts .money { font: 600 clamp(4rem, 9.6vw, 9.5rem)/.95 var(--huge); font-stretch: 75%; letter-spacing: -.02em; margin: 32px 0 10px; }
-.facts { margin-top: 28px; display: grid; grid-template-columns: auto 1fr; }
-.facts dt, .facts dd { border-top: 1px solid var(--line); padding: 10px 0; }
-.facts dt { color: var(--muted); } .facts dd { text-align: right; }
-.meter { height: 4px; background: var(--line); margin-top: 20px; }
-.meter i { display: block; height: 100%; background: var(--gold); }
+/* The app, up close */
+.pocket { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px clamp(32px, 6vw, 90px); align-items: center; }
+.hold { display: flex; justify-content: center; } .hold .phone { width: 290px; }
+.seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 3px; padding: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 17px; box-shadow: var(--lift); }
+.seg::-webkit-scrollbar { display: none; }
+.seg button { min-height: 42px; padding: 0 16px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: .94rem; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+.seg button:hover { color: var(--ink); } .seg button[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.pocket .seg { margin: 28px 0 18px; } .pocket .btn { margin-top: 24px; }
 
-/* The end of the page comes into the light */
-.lit { --bg: #efc98f; --surface: #f8dfb6; --ink: #1d1a12; --muted: #54452b; --line: #cfa566; --gold: #7a3d00; --good: #0b5434; --bad: #96211a; --fast: #174f86; --slow: #8e3a10; background: var(--bg); color: var(--ink); color-scheme: light; }
-.trade { border-top: 1px solid var(--line); margin: 0; font-size: 1.0625rem; }
-.trade:last-child { border-bottom: 1px solid var(--line); }
-#trades { margin-top: 36px; }
-.trade > summary { display: grid; grid-template-columns: 10px 8.5em 1fr auto; align-items: center; gap: 4px 16px; width: 100%; padding-block: 16px; color: var(--ink); list-style: none; }
-.trade > summary::-webkit-details-marker { display: none; }
-.trade > summary::before { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.trade[open] > summary::before { transform: rotate(45deg); }
-.trade > summary b { font: 600 clamp(1.75rem, 1.2rem + 2.2vw, 3.25rem)/1 var(--huge); font-stretch: 75%; text-align: right; }
-.trade > summary b span { font: 600 .9375rem/1 var(--text); margin-right: .7em; }
-.trade .body { padding: 0 0 32px; }
-.play .chart path { stroke-dasharray: 1; animation: play 1.8s cubic-bezier(.4, 0, .3, 1) both; }
-@keyframes play { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-footer { padding: 0 var(--gap) 56px; }
-footer p { max-width: 68ch; margin-bottom: 12px; }
-main[hidden] + footer { padding-top: 40px; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 20px 48px; margin-bottom: 32px; }
+#trades { padding-block: 8px; } #trades > p { padding: 20px 0; }
+.trade + .trade { border-top: 1px solid var(--line); }
+.trade > summary { display: grid; grid-template-columns: 1fr auto 34px; align-items: center; gap: 0 16px; padding-block: 16px; color: var(--ink); list-style: none; font-weight: 600; cursor: pointer; }
+summary::-webkit-details-marker { display: none; } .chart summary::-webkit-details-marker { display: inline; }
+.trade .bot { grid-column: 1; grid-row: 2; font-weight: 400; font-size: .9375rem; }
+.trade > summary b { grid-column: 2; grid-row: 1 / 3; font-size: 1.4rem; letter-spacing: -.02em; } .trade > summary b.good { color: var(--good); } .trade > summary b.bad { color: var(--bad); }
+.trade > summary b span { font-size: .9rem; letter-spacing: 0; margin-right: .6em; }
+.trade > summary::after, .faq summary::after { content: ""; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: linear-gradient(currentColor, currentColor) 50% / 13px 1.6px no-repeat, linear-gradient(currentColor, currentColor) 50% / 1.6px 13px no-repeat, var(--sunk); color: var(--muted); transition: transform .3s; }
+.trade > summary::after { grid-column: 3; grid-row: 1 / 3; }
+.trade[open] > summary::after, .faq [open] summary::after { transform: rotate(45deg); }
+.trade .body { padding: 8px 0 26px; }
 
-@media (max-width: 720px) {
-  #checked { margin-left: 0; order: 3; flex: 1 0 100%; }
-  header { gap: 8px 14px; } header nav { order: 2; flex: 1 0 100%; } header nav a { flex: 1; justify-content: center; }
-  .levels { gap: 8px; }
-  .levels dt { font-size: .875rem; gap: 5px; } .levels dt::before { width: 10px; }
-  .sofar, .stages { grid-template-columns: 1fr 1fr; }
-  .accounts { grid-template-columns: 1fr; }
-  .accounts section + section { border-left: 0; border-top: 1px solid var(--line); }
-  .accounts .money { font-size: min(21vw, 7rem); }
-  .trade > summary { grid-template-columns: 10px 1fr auto; }
-  .trade > summary .bot { grid-column: 2; grid-row: 2; }
-  .trade > summary b { grid-column: 3; grid-row: 1 / 3; }
+/* The two bots */
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 990px; margin: 0 auto 18px; }
+.plan { padding: clamp(24px, 3vw, 38px); position: relative; overflow: hidden; }
+.plan header { all: unset; } .plan .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+.pill { border: 1px solid var(--line-2); border-radius: 99px; padding: 3px 12px; font-size: .75rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.plan .money { font-size: clamp(2.6rem, 5.7vw, 4.5rem); line-height: 1; margin: 28px 0 12px; }
+.plan .facts { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
+.plan .facts div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; } .plan .facts dd { color: var(--ink); font-weight: 600; text-align: right; }
+.meter { height: 7px; border-radius: 4px; background: rgb(255 255 255 / .25); margin-top: 16px; overflow: hidden; } .meter i { display: block; height: 100%; background: #fff; }
+.plan.pro { background: var(--blue); border-color: transparent; color: #fff; box-shadow: 0 22px 48px rgb(31 79 206 / .28); }
+.plan.pro :is(h3, .money, .muted, .good, .bad, .facts dd) { color: #fff; } .plan.pro .pill { color: #fff; border-color: rgb(255 255 255 / .35); } .plan.pro .facts { border-color: rgb(255 255 255 / .2); }
+.value { max-width: 990px; margin: 0 auto; }
+
+/* Numbered list and questions */
+.list { list-style: none; display: grid; gap: 12px; }
+.list li { padding: 22px 24px; border-radius: 20px; display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; } .list b { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; background: var(--wash); color: var(--brand-ink); font-weight: 700; font-size: .94rem; grid-row: 1 / 3; }
+.list h3 { font-size: 1.16rem; padding-top: 2px; } .list p { margin-top: 6px; color: var(--muted); font-size: .97rem; line-height: 1.5; }
+.faq { padding-block: 6px; } .faq details + details { border-top: 1px solid var(--line); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 12px 0; color: var(--ink); font-weight: 600; list-style: none; cursor: pointer; } .faq summary::after { flex: none; }
+.faq p { padding: 0 50px 22px 0; color: var(--muted); }
+
+.banner { position: relative; overflow: hidden; padding: clamp(32px, 6vw, 72px); border-radius: 32px; background: linear-gradient(135deg, #1b45c0, #2864ed 45%, #3d85f6); color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 28px; }
+.banner h2 { color: #fff; font-size: clamp(2.5rem, 1.6rem + 4vw, 4.4rem); } .banner p { margin-top: 14px; }
+.banner .btn { background: #fff; border-color: #fff; color: #1b45c0; }
+footer { padding: 26px 0 40px; font-size: .9rem; color: var(--muted); }
+footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; } footer .theme { margin-left: auto; }
+footer > p { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 18px; max-width: none; }
+
+/* Sections rise into place, only when scripts run and motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .js .rise { opacity: 0; transform: translateY(20px); }
+  .js .rise.in { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0s); }
+  .js .steps .card.in:hover, .js .list .card.in:hover { transform: translateY(-2px); box-shadow: var(--float); border-color: var(--line-2); transition: transform .2s, box-shadow .2s, border-color .2s; }
 }
-@media (max-height: 520px) {  /* phone on its side, or a PC zoomed in */
-  .space { flex-basis: 20px; }
-  #day { margin-top: 0; }
-  #headline { font-size: 2.75rem; margin: 2px 0 8px; }
-  #detail { max-width: 70ch; font-size: .9375rem; line-height: 1.35; }
-  #open { margin-top: 12px; }
-  .levels { padding-top: 14px; padding-bottom: 10px; }
-  .levels dd { font-size: 1.5rem; }
-  #stage { padding-top: 12px; padding-bottom: 10px; }
-  #big { font-size: min(calc(60vw / (var(--n, 8) * .5)), 26svh); margin-top: 0; }
-  #word { font-size: 1rem; }
-  .sofar { grid-template-columns: repeat(4, auto); padding: 20px var(--gap) 14px; margin-bottom: -10px; }
-  .sofar dd { font-size: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+@media (max-width: 1119px) {
+  .bar nav { display: none; } .bar .theme { margin-left: auto; }
+  /* round button in the middle, under the thumb */
+  .tabs { position: fixed; z-index: 10; left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(5, 1fr); max-width: 440px; height: 66px; margin: 0 auto; background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); border: 1px solid var(--glass-line); border-radius: 26px; padding: 0 6px; align-items: center; box-shadow: var(--float); }
+  .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 3px; min-height: 52px; padding-bottom: 5px; border-radius: 18px; font-size: .75rem; line-height: 1.3; font-weight: 600; color: var(--ink-2); text-decoration: none; }
+  .tabs .icon { width: 21px; height: 21px; }
+  .tabs a[aria-current], .tabs .mid { color: var(--brand-ink); font-weight: 600; }
+  .tabs a[aria-current]:not(.mid) { background: var(--wash); }
+  .tabs .mid .icon { box-sizing: content-box; width: 23px; height: 23px; padding: 15.5px; margin-top: -36px; border-radius: 50%; background: linear-gradient(160deg, #3f86f8, #1f55dc); color: #fff; box-shadow: 0 0 0 5px var(--bg), 0 8px 18px rgb(40 100 237 / .34); }
+  footer { padding-bottom: 120px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #story { height: auto; }
-  #stage { position: relative; }
-  .play .chart path { animation: none; }
+@media (min-width: 901px) and (max-width: 1119px) { .stage .phone { transform: scale(.78); transform-origin: 100% 100%; } }
+@media (max-width: 900px) {
+  .bar .btn { display: none; }
+  .split, .pocket { grid-template-columns: minmax(0, 1fr); }
+  .window { width: 100%; } .inside { grid-template-columns: 1fr; } .side { display: none; } .pane { padding: 16px 14px 8px; }
+  .stage .phone { position: relative; bottom: auto; right: auto; margin: -22px auto 0; }
+  .under { margin-top: 18px; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+  .facts-row { grid-template-columns: 1fr 1fr; } .facts-row div { padding: 18px; } .facts-row div:nth-child(3) { border-left: 0; } .facts-row div:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
+@media (max-width: 620px) {
+  header { top: max(8px, env(safe-area-inset-top)); } .bar { height: 58px; border-radius: 20px; padding: 0 8px 0 10px; } .bar .logo { font-size: 1.0625rem; } .bar .logo svg { width: 36px; height: 36px; }
+  .hero { padding-top: 34px; } #headline { font-size: clamp(2.6rem, 11.8vw, 3.4rem); margin: 24px 0; }
+  /* the small phone sits over the corner of the chart; taps go through to the chart */
+  .stage { margin-top: 40px; padding-bottom: 37px; } .stage .phone { position: absolute; right: 3%; bottom: 0; margin: 0; transform: scale(.49); transform-origin: 100% 100%; pointer-events: none; }
+  .under { flex-direction: row; margin-top: 10px; font-size: .8125rem; }
+  .part { padding-block: 34px; scroll-margin-top: 42px; } h2, h2.big { font-size: 2.125rem; } .lead { font-size: 1.0625rem; }
+  .hold .phone { width: 219px; } #screens { display: grid; grid-template-columns: repeat(4, 1fr); } #screens button { padding: 0 4px; }
+  .facts-row dt, .steps small { font-size: .75rem; font-weight: 700; letter-spacing: .1em; } .facts-row dd { font-size: .97rem; }
+  .banner { padding: 30px; } .banner h2 { font-size: 2.25rem; line-height: 1.02; } .banner .btn { width: 100%; }
+  .trade > summary { gap: 0 10px; } .trade > summary b { font-size: 1.2rem; }
+  .go .btn { flex: 1 1 100%; }
+  .steps { grid-template-columns: 1fr; gap: 14px; } .steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; } .steps .tile { grid-row: 1 / 4; margin: 0; } .steps li + li::before { right: auto; left: 47px; top: -15px; width: 2px; height: 15px; }
+  .plans { grid-template-columns: 1fr; }
+  .stages { grid-template-columns: 1fr 1fr; }
+  .player { max-width: none; flex-basis: 100%; }
+  .faq p { padding-right: 0; }
+}
+@media (max-width: 350px) { .bar, .bar .logo { gap: 7px; } .bar .tag { padding: 2px 7px; font-size: .75rem; } }
+@media (max-height: 520px) { header { position: static; } .hero { padding-top: 26px; } #headline { font-size: 3rem; margin: 14px 0; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#2864ed"/><path d="M11 10h10l5 13H6z" fill="#ffd166"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 2"/></symbol>
+  <symbol id="i-line" viewBox="0 0 24 24"><path d="M4 16l5-5 4 4 7-8M15 7h5v5"/></symbol>
+  <symbol id="i-candles" viewBox="0 0 24 24"><path d="M8 4v3M8 15v5M16 3v4M16 13v5M5.500 7h5v8h-5zM13.500 7h5v6h-5z"/></symbol>
+  <symbol id="i-bots" viewBox="0 0 24 24"><path d="M5 9h14v10H5zM12 9V5M9 14v.01M15 14v.01M2.500 13v3M21.500 13v3"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M9.700 9.500a2.400 2.400 0 1 1 3.500 2.200c-.8.400-1.200.900-1.200 1.800M12 16.500v.01"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4h12l-2.500 4.500L18 13H6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/></symbol>
+</svg>
 <header>
-  <h1>Gold Buddy</h1>
-  <span class="tag">Fake money</span>
-  <span id="checked" role="status">Loading…</span>
-  <nav id="jump" aria-label="Jump to" hidden><a href="#after">Position</a><a href="#history">History</a></nav>
+  <div class="bar">
+    <h1 class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Gold Buddy</h1>
+    <span class="tag">Fake money</span>
+    <nav aria-label="Sections" class="jump"><a href="#today">Today</a><a href="#how">How it works</a><a href="#position">Position</a><a href="#history">History</a><a href="#accounts">Bots</a><a href="#help">Help</a></nav>
+    <button class="theme" type="button" aria-label="Dark mode"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
+    <a class="btn slim" href="#history">History</a>
+    <a class="btn slim main" href="#position">Position<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+  </div>
 </header>
-<main hidden>
-  <section id="signal">
-    <canvas id="land" aria-hidden="true"></canvas>
-    <p id="day"></p>
-    <h2 id="headline"></h2>
-    <p id="detail"></p>
-    <div id="open"></div>
-    <div class="space"></div>
-    <dl class="levels">
-      <div><dt id="high-name" style="--c:var(--buy)">Buy above</dt><dd id="high"></dd></div>
-      <div><dt class="point" style="--c:var(--gold)">Gold now</dt><dd id="now"></dd></div>
-      <div><dt id="low-name" style="--c:var(--sell)">Sell below</dt><dd id="low"></dd></div>
-    </dl>
-  </section>
-  <section id="story" aria-label="Trade replay" hidden>
-    <div id="stage">
-      <canvas id="ride" aria-hidden="true"></canvas>
-      <div class="top"><div aria-hidden="true"><p id="who"></p><p class="muted" id="why"></p></div><a href="#after">Skip replay</a></div>
-      <p class="huge" id="big" aria-hidden="true"></p>
-      <p id="word" aria-hidden="true"></p>
-      <p class="muted" id="clock" aria-hidden="true"></p>
-      <dl class="sofar" aria-hidden="true">
-        <div><dt>Start</dt><dd id="s-start"></dd></div>
-        <div><dt id="s-end-name">Gold now</dt><dd id="s-gold"></dd></div>
-        <div><dt id="s-best-name"></dt><dd id="s-best"></dd></div>
-        <div><dt id="s-worst-name"></dt><dd id="s-worst"></dd></div>
-      </dl>
+<div class="wrap">
+  <section class="hero" id="today">
+    <p id="status"><span id="day" hidden></span><span id="checked" role="status">Loading…</span></p>
+    <div class="ready" hidden>
+      <h2 id="headline" class="rise"></h2>
+      <p id="detail" class="rise" style="--d:.08s"></p>
+      <div class="go rise" style="--d:.16s"><a class="btn main" href="#position"><span id="see"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a><a class="btn" href="#history">Trade history</a></div>
+      <p class="dots rise" style="--d:.22s">Fake money<i>•</i>Checks every hour<i>•</i>No PC needed</p>
+      <div class="stage rise" style="--d:.3s">
+        <div class="card window">
+          <div class="strip" aria-hidden="true"><i></i><i></i><i></i>Gold Buddy</div>
+          <div class="inside">
+            <nav class="side" aria-label="Chart window"><p class="logo" aria-hidden="true"><svg><use href="#i-logo"/></svg>Gold Buddy</p>
+              <a href="#today"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Today</a><a href="#position"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>Position</a><a href="#history"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>History</a><a href="#accounts"><svg class="icon" aria-hidden="true"><use href="#i-bots"/></svg>Bots</a><a href="#how"><svg class="icon" aria-hidden="true"><use href="#i-candles"/></svg>How it works</a><a href="#help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>Help</a></nav>
+            <div class="pane">
+              <div class="quote"><span class="au" aria-hidden="true">Au</span><div><b>Gold</b><br><span class="muted small">US dollars, 1 hour</span></div><div><p id="now"></p><span class="muted small">Last price</span></div></div>
+              <div class="chart" id="price"></div>
+            </div>
+          </div>
+        </div>
+        <div class="phone" id="phone-a" aria-hidden="true"></div>
+      </div>
+      <p class="under"><span>Real gold prices, hour by hour</span><span>Your fast bot</span></p>
+      <dl class="card facts-row rise" id="facts"></dl>
     </div>
   </section>
-  <div id="after" tabindex="-1" style="outline:0">
-    <div id="live"></div>
-    <section class="band">
-      <h2>Gold, hour by hour</h2>
-      <p class="lead">In the landscape at the top, the front line is this same hourly price. The lines behind it show the price averaged over more and more hours.</p>
-      <div class="chart" id="price"></div>
+  <main class="ready" hidden>
+    <section class="part split" id="how">
+      <div class="rise"><p class="over">How the fast bot decides</p><h2>From the levels. <span>To a finished trade.</span></h2>
+        <p class="lead">It marks the day's levels, waits for gold to break out, and always gets out at a set time. One trade a day at most.</p>
+        <a class="link" href="#position">See today's position<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+      <ol class="steps">
+        <li class="card rise"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-candles"/></svg></span><small id="t-levels"></small><h3>Mark the levels</h3><p>The highest and lowest price of the day so far.</p></li>
+        <li class="card rise" style="--d:.1s"><span class="tile b"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg></span><small id="t-break"></small><h3>Wait for a break</h3><p>An hour closes above: buy. Below: sell.</p></li>
+        <li class="card rise" style="--d:.2s"><span class="tile c"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><small id="t-close"></small><h3>Close the trade</h3><p>Winning or losing, it gets out.</p></li>
+      </ol>
     </section>
-  </div>
-  <div class="accounts" id="accounts"></div>
-  <section class="band">
-    <h2>Account value</h2>
-    <p class="lead" id="legend"></p>
-    <div class="chart" id="equity"></div>
-  </section>
-  <section class="band lit" id="history" tabindex="-1" style="outline:0">
-    <h2>Trade history</h2>
-    <p class="lead" id="trades-lead">Open a trade to see how it went from start to finish.</p>
-    <div id="trades"></div>
-  </section>
-</main>
-<footer class="lit">
-  <p>This is a practice test. In tests on past prices, the fast bot lost about 5% in total from 2020 to 2026 (using PAXG, a gold-backed crypto token), and the slow bot earned far less than simply holding gold. Neither is proven to make money, and the fast bot has no stop loss.</p>
-  <p>Prices are gold futures, about 10 minutes late, and differ from a broker's XAUUSD price. The bots check about once an hour. Profits include estimated trading costs and overnight fees. All times are in your local time.</p>
-</footer>
+    <section class="part" id="position">
+      <div class="mid-head rise"><p class="over">Position</p><h2 class="big" id="live-title"></h2><p class="lead" id="live-lead"></p></div>
+      <div id="live" class="rise"></div>
+    </section>
+    <section class="part pocket" id="pocket">
+      <div class="hold rise"><div class="phone" id="phone-b" aria-hidden="true"></div></div>
+      <div class="rise" style="--d:.1s"><p class="over">On every screen</p><h2>Your bot. <span>In your pocket.</span></h2>
+        <p class="lead">The same page on your phone and your PC. Nothing to install.</p>
+        <div class="seg" id="screens" role="group" aria-label="Phone preview"></div>
+        <p id="screen-text" role="status"></p>
+        <a class="btn main slim" href="#position">Open position<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
+    </section>
+    <section class="part" id="history">
+      <div class="head rise"><div><p class="over">History</p><h2>Every trade. <span>Win or lose.</span></h2></div><div class="seg" id="filter" role="group" aria-label="Show"></div></div>
+      <div class="card rise" id="trades"></div>
+    </section>
+    <section class="part" id="accounts">
+      <div class="mid-head rise"><p class="over">The bots</p><h2>Two bots. <span>$10,000 of fake money each.</span></h2></div>
+      <div class="plans rise" id="bots"></div>
+      <div class="card value rise"><h3>Account value</h3><p class="muted" id="legend"></p><div class="chart" id="equity"></div></div>
+    </section>
+    <section class="part split top" id="check">
+      <div class="rise"><p class="over">Your weekly check</p><h2>Know what <span>to look at.</span></h2><p class="lead">The bots run by themselves. A quick look once a week is enough.</p>
+        <a class="btn main slim" style="margin-top:24px" href="#today">Go to today<svg class="icon" aria-hidden="true"><use href="#i-line"/></svg></a></div>
+      <ol class="list">
+        <li class="card rise"><b>01</b><h3>Is it still checking?</h3><p>The time of the last check is at the top of the page. It should be a few hours old at most.</p></li>
+        <li class="card rise"><b>02</b><h3>What is it holding?</h3><p>Position shows the open trade and lets you replay it hour by hour.</p></li>
+        <li class="card rise"><b>03</b><h3>How did the last trades end?</h3><p>History keeps every closed trade, with its best and worst moments.</p></li>
+        <li class="card rise"><b>04</b><h3>Is it too early to judge?</h3><p>Before 30 closed trades, luck can explain almost any result.</p></li>
+      </ol>
+    </section>
+    <section class="part split top" id="help">
+      <div class="rise"><p class="over">Questions</p><h2>Good to know. <span>Before you trust it.</span></h2></div>
+      <div class="card faq rise">
+        <details><summary>Is this real money?</summary><p>No. Both accounts are practice accounts. The bots cannot place real orders.</p></details>
+        <details><summary>Does it make money?</summary><p>That is not proven. In tests on past prices, the fast bot lost about 5% in total from 2020 to 2026 (using PAXG, a gold-backed crypto token), and the slow bot earned far less than simply holding gold.</p></details>
+        <details><summary>Can one trade lose a lot?</summary><p>Yes. The fast bot has no stop loss. It only gets out at its set closing time.</p></details>
+        <details><summary>Does my PC need to be on?</summary><p>No. The bots run in the cloud. They check about once an hour, sometimes later, and catch up on the hours they missed.</p></details>
+        <details><summary>Is this my broker's price?</summary><p>No. These are gold futures prices, about 10 minutes late. They differ from a broker's XAUUSD price.</p></details>
+        <details><summary>What do the profits include?</summary><p>Estimated trading costs and overnight fees. All times are in your local time.</p></details>
+      </div>
+    </section>
+    <section class="banner rise"><div><h2>Today's signal.<br>One tap away.</h2><p>New levels on every day that gold is open.</p></div><a class="btn" href="#today">See today's signal<svg class="icon" aria-hidden="true"><use href="#i-line"/></svg></a></section>
+  </main>
+  <footer>
+    <div><p class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Gold Buddy</p><span>Practice trading, shown honestly.</span><button class="theme" type="button" aria-label="Dark mode"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div>
+    <p>This is a test with fake money. Neither bot is proven to make money, and the fast bot has no stop loss. Prices are gold futures, about 10 minutes late.</p>
+  </footer>
+</div>
+<nav class="tabs jump" aria-label="Quick buttons">
+  <a href="#today"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>Today</a>
+  <a href="#history"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>History</a>
+  <a href="#position" class="mid"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>Position</a>
+  <a href="#accounts"><svg class="icon" aria-hidden="true"><use href="#i-bots"/></svg>Bots</a>
+  <a href="#help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>Help</a>
+</nav>
 <script>
 "use strict";
 const HOUR = 3600000, DAY = 24 * HOUR, TRADES_NEEDED = 30;
@@ -223,11 +404,12 @@ const RAW = "https://raw.githubusercontent.com/ZoroSuong/gold-bot/main/docs/data
 const $ = id => document.getElementById(id);
 const num = v => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usd = v => (v < 0 ? "−$" : "$") + num(Math.abs(v));
-const signed = v => (v > 0 ? "+" : "") + usd(v);
+const signed = v => { v = Math.round(v * 100) / 100 || 0; return (v > 0 ? "+" : "") + usd(v); };
 const time = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const date = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const sideWord = s => s === "long" ? "Buy" : "Sell";
 let data;
+const icon = name => { const s = svg("svg", { class: "icon", "aria-hidden": "true" }); s.append(svg("use", { href: "#i-" + name })); return s; };
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -253,37 +435,40 @@ function table(head, rows) {
 
 /* The levels only tell you to buy or sell while the signal is still waiting. */
 const levelNames = s => s.kind === "plan" ? ["Buy above", "Sell below"] : ["Morning high", "Morning low"];
+const shut = s => data.checked > s.day + DAY + HOUR && !(s.kind === "trade" && !s.over);
+const stale = s => Date.now() - data.checked > 4 * HOUR && s.kind !== "trade";
 function showSignal(s) {
-  $("day").textContent = "Signal for " + new Date(s.day).toLocaleDateString("en-GB",
-    { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  $("day").textContent = new Date(s.day).toLocaleDateString("en-GB",
+    { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   const at = h => time(s.day + h * HOUR);
   const night = Math.round((new Date(s.day + 20 * HOUR).setHours(0, 0, 0, 0) - new Date(data.checked).setHours(0, 0, 0, 0)) / DAY) === 1 ? " tomorrow" : "";
   let head, detail;
-  if (data.checked > s.day + DAY + HOUR && !(s.kind === "trade" && !s.over)) {
-    head = "Gold is closed";
+  if (shut(s)) {
+    head = ["Gold is closed.", "Back soon."];
     detail = "It is the weekend or a holiday. New levels come after the market opens again.";
+  } else if (stale(s)) {
+    head = ["No fresh", "signal."];
+    detail = "The last check is too old. Do not use these levels.";
   } else if (s.kind === "wait") {
-    head = "Waiting for today's levels";
+    head = ["Waiting for", "today's levels."];
     detail = `They are ready after ${at(7)}.`;
   } else if (s.kind === "plan") {
-    head = "Waiting for a breakout";
-    detail = `Buy if an hour closes above the top line, sell if one closes below the bottom line. ` +
+    head = ["Waiting for", "a breakout."];
+    detail = `Buy if an hour closes above ${num(s.high)}, sell if one closes below ${num(s.low)}. ` +
       `Whichever comes first, before ${at(15)}. Otherwise there is no trade today.`;
   } else if (s.kind === "trade") {
-    head = `${sideWord(s.side)} at ${num(s.price)}`;
-    detail = `Triggered at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}${night}.`);
+    head = s.over ? ["Today's trade", "is closed."] : [`${sideWord(s.side)} gold`, `at ${num(s.price)}`];
+    detail = `${s.over ? sideWord(s.side) + " at " + num(s.price) + ", triggered" : "Triggered"} at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}${night}.`);
   } else {
-    head = "No trade today";
+    head = ["No trade", "today."];
     detail = s.high !== null ? `No hour closed above or below the morning range before ${at(15)}.`
-      : new Date(s.day).getUTCDay() === 0 ? `The market opens again this evening. New levels are ready after ${at(31)}.`
+      : new Date(s.day).getUTCDay() === 0 ? `The market has just opened for the new week. New levels are ready after ${at(31)}.`
       : "The gold market is closed today or closes early.";
   }
-  $("high-name").textContent = levelNames(s)[0];
-  $("low-name").textContent = levelNames(s)[1];
-  $("headline").textContent = head;
+  $("headline").replaceChildren(head[0] + " ", el("span", {}, head[1]));
+  $("day").hidden = false;
+  $("t-levels").textContent = at(7); $("t-break").textContent = `Until ${at(15)}`; $("t-close").textContent = at(20);
   $("detail").textContent = detail;
-  $("high").textContent = s.high === null ? "–" : num(s.high);
-  $("low").textContent = s.low === null ? "–" : num(s.low);
   $("now").textContent = num(data.price);
 }
 
@@ -295,10 +480,10 @@ function retire(box) {
   return stop.signal;
 }
 const openTables = new Set();  // so an update does not close a table someone is reading
-function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null }) {
+function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null, ranges = null }) {
   box.replaceChildren();
-  const W = Math.max(280, box.clientWidth), H = height, L = 4, R = 62, T = 14, B = 26;
-  const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value));
+  const W = Math.max(280, box.clientWidth), H = height, L = ranges ? 8 : 4, R = 62, T = 14, B = 26;
+  const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value), ranges ? ranges.flat().filter(v => v !== undefined) : []);
   let lo = Math.min(...values), hi = Math.max(...values);
   const pad = (hi - lo) * .08 || Math.abs(hi) * .01 || 1;
   lo -= pad; hi += pad;
@@ -317,7 +502,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   }
   const first = points.find(p => p[0] >= start);
   if (start !== null && start > t0 && first) {
-    root.append(svg("rect", { x: x(first[0]), y: T, width: Math.max(0, W - R - x(first[0])), height: H - T - B, fill: "var(--gold)", opacity: .08 }));
+    root.append(svg("rect", { x: x(first[0]), y: T, width: Math.max(0, W - R - x(first[0])), height: H - T - B, fill: "var(--brand)", opacity: .06 }));
     if (W - R - x(first[0]) > 40) root.append(svg("text", { x: x(first[0]) + 6, y: T + 14 }, "Today"));
   }
   let labelY = -99;
@@ -326,17 +511,25 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     root.append(svg("line", { x1: L, x2: W - R, y1: y(g.value), y2: y(g.value), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
     root.append(svg("text", { x: W - R + 8, y: labelY + 4, class: "strong" }, g.label));
   }
-  const wide = t1 - t0 > 3 * DAY, count = Math.min(W < 500 ? 3 : 5, skipClosed ? Math.max(2, Math.ceil(points.length / 2)) : 9);
+  const wide = t1 - t0 > 3 * DAY, count = Math.min(W < 620 ? 3 : W < 760 ? 4 : 5, skipClosed ? Math.max(2, Math.ceil(points.length / 2)) : 9);
   for (let i = 0; i < count; i++) {
     const t = skipClosed ? points[Math.round((points.length - 1) * i / (count - 1))][0] : t0 + (t1 - t0) * i / (count - 1);
     root.append(svg("text", { x: x(t), y: H - 6, "text-anchor": i === 0 ? "start" : i === count - 1 ? "end" : "middle" },
-      wide && (!skipClosed || W < 500) ? date(t) : W < 500 ? time(t) : `${date(t)}, ${time(t)}`));
+      wide && (!skipClosed || W < 620) ? date(t) : W < 620 ? time(t) : `${date(t)}, ${time(t)}`));
   }
+  const candles = ranges && ranges.every(r => r[2] !== undefined);
+  if (ranges) ranges.forEach(([low, high, open], i) => {
+    const px = x(points[i][0]), close = points[i][1], w = Math.max(3, Math.min(11, (W - L - R) / points.length * .62)), up = close >= open;
+    root.append(svg("line", { x1: px, x2: px, y1: y(high), y2: y(low), stroke: candles ? up ? "var(--up-edge)" : "var(--down-edge)" : "var(--brand)", "stroke-width": candles ? 1.3 : w, "stroke-linecap": candles ? "butt" : "round", opacity: candles ? 1 : .2 }));
+    if (candles) root.append(svg("rect", { x: px - w / 2, width: w, y: y(Math.max(open, close)), height: Math.max(1.5, Math.abs(y(open) - y(close))), fill: up ? "var(--up)" : "var(--down)", stroke: up ? "var(--up-edge)" : "var(--down-edge)", "stroke-width": .8 }));
+  });
+  const lines = [];
   series.forEach((s, k) => {
-    root.append(svg("path", { d: points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""),
-      fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", pathLength: 1 }));
-    const last = points.at(-1);
-    root.append(svg("circle", { cx: x(last[0]), cy: y(last[k + 1]), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+    const line = svg("path", { d: points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""),
+      fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" });
+    const last = points.at(-1), dot = svg("circle", { cx: x(last[0]), cy: y(last[k + 1]), r: 5, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 });
+    if (!candles) root.append(line, dot);
+    lines.push({ line, dot, k });
   });
 
   const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" });
@@ -378,27 +571,31 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   });
   if (openTables.has(box.id || id)) more.open = true;
   box.append(root, tip, more);
+  return i => lines.forEach(({ line, dot, k }) => {  // show the line only up to point i
+    line.setAttribute("d", points.slice(0, i + 1).map((p, j) => `${j ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""));
+    dot.setAttribute("cx", x(points[i][0])); dot.setAttribute("cy", y(points[i][k + 1]));
+  });
 }
 
 function showAccounts(accounts) {
-  $("accounts").replaceChildren(...accounts.map(a => {
+  $("bots").replaceChildren(...accounts.slice().reverse().map(a => {
     const change = a.equity - a.start, won = a.trades.filter(t => t.pnl > 0).length, n = a.trades.length, lost = a.trades.filter(t => t.pnl < 0).length;
-    const mood = change > .005 ? "good" : change < -.005 ? "bad" : "muted";
-    const p = a.position;
+    const flat = Math.abs(change) < .005, p = a.position, fast = a.key === "fast";
     const facts = el("dl", { class: "facts" });
-    const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
+    const fact = (k, v) => facts.append(el("div", {}, el("dt", {}, k), el("dd", {}, v)));
     fact("Position", p ? `${p.side === "long" ? "Bought" : "Sold"} at ${num(p.entry)}` : "None");
     if (p && p.stop) fact("Stop", num(p.stop));
     fact("Closed trades", n ? `${n} (${won} won, ${lost} lost${n - won - lost ? `, ${n - won - lost} even` : ""})` : "None yet");
-    const card = el("section", {}, el("h2", {}, a.name), el("p", { class: "muted" }, a.about),
+    const card = el("div", { class: `card plan${fast ? " pro" : ""}` },
+      el("div", { class: "row" }, el("h3", {}, a.name), el("span", { class: "pill" }, fast ? "Day trades" : "Long trends")),
       el("p", { class: "money" }, usd(a.equity)),
-      el("p", { class: mood }, Math.abs(change) < .005 ? "No change yet" : `${change > 0 ? "Profit" : "Loss"} ${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`), facts);
-    if (a.key === "fast") {
+      el("p", { class: flat ? "muted" : change > 0 ? "good" : "bad" }, flat ? "No change yet" : `${change > 0 ? "Profit" : "Loss"} ${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`),
+      el("p", { class: "muted", style: "margin-top:14px" }, a.about + "."), facts);
+    if (fast) {
       const fill = el("i");
       fill.style.width = Math.min(100, n / TRADES_NEEDED * 100) + "%";
       card.append(el("div", { class: "meter", role: "img", "aria-label": `${n} of ${TRADES_NEEDED} trades` }, fill),
-        el("p", { class: "small muted", style: "margin-top:6px" }, n < TRADES_NEEDED
-          ? `${n} of ${TRADES_NEEDED} trades before the results mean much` : "Enough trades for a first real look"));
+        el("p", { class: "small", style: "margin-top:8px" }, n < TRADES_NEEDED ? `${n} of ${TRADES_NEEDED} trades before the results mean much` : "Enough trades for a first real look"));
     }
     return card;
   }));
@@ -418,8 +615,10 @@ function showEquity() {
 const profitWord = v => v > 0 ? "Fake profit" : v < 0 ? "Fake loss" : "No profit or loss";
 const tone = v => v > 0 ? "good" : v < 0 ? "bad" : "muted";
 
+const spots = new Map(), playing = new Set();  // so an update does not disturb a replay
 /* The whole trade: entry, best and worst moments, the end, and a profit chart. */
 function tradeStory(t, closed) {
+  const key = `${closed} ${t.side} ${t.entry_time} ${t.entry}`;
   const box = el("div", { class: "chart" }), path = t.path, last = path.at(-1);
   const pick = better => path.reduce((a, b) => better(b[2], a[2]) ? b : a);
   const best = pick((a, b) => a > b), worst = pick((a, b) => a < b);
@@ -430,37 +629,74 @@ function tradeStory(t, closed) {
   stage("Best moment", signed(best[2]), when(best));
   stage("Worst moment", signed(worst[2]), when(worst));
   stage(closed ? "End" : "Now", closed ? `Closed at ${num(t.exit)}` : `Gold at ${num(last[1])}`, when(last));
+  const number = el("p", { class: "money" }), moment = el("p", { class: "muted" });
+  const play = el("button", { class: "btn main slim", type: "button" }, "Replay trade");
+  const slide = el("input", { type: "range", min: 0, max: path.length - 1, step: 1, "aria-label": "Move through the trade, hour by hour" });
+  const player = el("div", { class: "player" }, play, slide);
+  player.hidden = path.length < 2;
+  let reveal = () => {}, timer = 0;
+  /* Only real hourly values are shown, never something in between. */
+  const show = i => {
+    const v = path[i][2], done = i === path.length - 1;
+    number.textContent = signed(v); number.className = `money ${tone(v)}`;
+    moment.textContent = `${profitWord(v)}${done ? closed ? " at the end" : " at the last check" : i ? "" : " at the start"} · ${when(path[i])} · gold ${num(done && closed ? t.exit : path[i][1])}`;
+    slide.value = i; slide.setAttribute("aria-valuetext", moment.textContent + ", " + signed(v));
+    if (done) spots.delete(key); else spots.set(key, i);
+    reveal(i);
+  };
+  const stop = () => { clearInterval(timer); timer = 0; playing.delete(key); play.textContent = "Replay trade"; };
+  play.addEventListener("click", () => {
+    if (timer) return stop();
+    let i = +slide.value === path.length - 1 ? 0 : +slide.value;  // carry on from where it was paused
+    show(i); play.textContent = "Pause"; playing.add(key);
+    timer = setInterval(() => {
+      if (!play.isConnected) return clearInterval(timer);
+      show(i = Math.min(path.length - 1, i + Math.ceil(path.length / 40)));  // long trades move in bigger steps
+      if (i >= path.length - 1) stop();
+    }, Math.max(150, Math.min(800, 6000 / path.length)));
+  });
+  slide.addEventListener("input", () => { stop(); show(+slide.value); });
   const draw = () => {
     if (path.length < 2) box.replaceChildren(el("p", { class: "muted" }, "The chart starts after the next hourly check."));
-    else lineChart(box, { points: path.map(p => [p[0], p[2]]), height: 220, skipClosed: true,
-      series: [{ name: "profit or loss", color: "var(--gold)", format: signed }],
+    else reveal = lineChart(box, { points: path.map(p => [p[0], p[2]]), height: innerWidth < 720 ? 240 : 320, skipClosed: true,
+      series: [{ name: "profit or loss", color: "var(--brand)", format: signed }],
       guides: [{ value: 0, label: "Entry" }], note: i => `gold ${num(path[i][1])}`,
       label: "Profit or loss in fake money for each hour of this trade" });
+    show(Math.min(spots.get(key) ?? path.length - 1, path.length - 1));
+    if (playing.has(key)) play.click();
   };
-  return { parts: [stages, box], draw };
+  return { parts: [el("div", { class: "now" }, el("div", {}, number, moment), player), box, stages], draw };
 }
 
 function showLive(accounts) {
-  const stories = [];
-  $("live").replaceChildren(...accounts.filter(a => a.position).map(a => {
-    const t = a.position, profit = t.path.at(-1)[2], story = tradeStory(t, false);
+  const held = accounts.filter(a => a.position), stories = [];
+  const controls = () => [...$("live").querySelectorAll("button, input")], spot = controls().indexOf(document.activeElement);
+  $("live-title").replaceChildren(held.length ? "Open position. " : "No open position. ", el("span", {}, held.length ? "From the start to now." : "The bots are waiting."));
+  $("live-lead").textContent = held.length ? !held.some(a => a.position.path.length > 1) ? "The replay starts after the next hourly check." : "Press replay to watch the trade hour by hour, or drag the slider." : "When a bot buys or sells, the trade shows here until it closes.";
+  $("live").replaceChildren(...held.map(a => {
+    const story = tradeStory(a.position, false);
     stories.push(story);
-    return el("section", { class: "live band" }, el("p", { class: "muted" }, `${a.name}, open position. ${profitWord(profit)}:`),
-      el("h2", { class: `money ${tone(profit)}` }, signed(profit)),
-      el("p", { class: "muted" }, t.side === "long" ? "Bought: it wins if gold goes up." : "Sold: it wins if gold goes down."), ...story.parts);
+    const long = a.position.side === "long", tile = el("span", { class: long ? "tile c" : "tile" });
+    tile.append(icon("line"));
+    return el("div", { class: "card" }, el("div", { class: "what" }, tile, el("div", {}, el("h3", {}, `${a.name}: ${long ? "bought gold" : "sold gold"}`),
+      el("p", { class: "muted" }, long ? "It wins if gold goes up." : "It wins if gold goes down."))), ...story.parts);
   }));
-  if (!stories.length) $("live").replaceChildren(el("section", { class: "band" }, el("h2", {}, "No open position"),
-    el("p", { class: "lead" }, "When a bot buys or sells, the trade shows here until it closes.")));
   stories.forEach(s => s.draw());
+  controls()[spot]?.focus({ preventScroll: true });
+
+  $("see").textContent = held.length ? "See the open trade" : "See positions";
 }
 
+let filter = "All";
 const opened = new Set();
 function showTrades(accounts) {
   const focused = document.activeElement?.closest("#trades .trade")?.dataset.id;
-  const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name, id: a.key + t.entry_time }))).sort((a, b) => b.exit_time - a.exit_time);
-  $("trades-lead").hidden = !all.length;
+  const every = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name, id: a.key + t.entry_time }))).sort((a, b) => b.exit_time - a.exit_time);
+  $("filter").hidden = !every.length;
+  choices($("filter"), ["All", "Won", "Lost"], filter, f => { filter = f; showTrades(data.accounts); });
+  const all = every.filter(t => filter === "All" || (filter === "Won" ? t.pnl > 0 : t.pnl < 0));
   if (!all.length) {
-    $("trades").replaceChildren(el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first one appears here after a position closes."));
+    $("trades").replaceChildren(el("p", { class: "muted" }, every.length ? `No ${filter.toLowerCase()} trades yet.` : "No closed trades yet. The first one appears here after a position closes."));
     return;
   }
   $("trades").replaceChildren(...all.map(t => {
@@ -468,7 +704,6 @@ function showTrades(accounts) {
     const item = el("details", { class: "trade" }, el("summary", {}, el("span", {}, `${date(t.exit_time)} · ${sideWord(t.side)}`),
       el("span", { class: "muted bot" }, t.bot), el("b", { class: tone(t.pnl) }, el("span", {}, t.pnl > 0 ? "Won" : t.pnl < 0 ? "Lost" : "Even"), signed(t.pnl))), body);
     item.dataset.id = t.id;
-    if (!opened.has(t.id)) item.classList.add("play");
     item.addEventListener("toggle", () => {
       opened[item.open ? "add" : "delete"](t.id);
       if (item.open && !body.childElementCount) {
@@ -494,250 +729,115 @@ function showChecked() {
     : data.ok ? `Checked ${ago}` : `Checked ${ago}, but with errors`;
 }
 
-/* A price series as a 3D landscape of lines. Front line: the real hourly values.
-   Each line further back is the same series averaged over more of the hours before it. */
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const mix = (a, b, k) => a + (b - a) * k;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-function landscape(canvas) {
-  const ctx = canvas.getContext("2d"), DEPTH = 9;
-  let W, H, rows, sub, last, width, high, levels, valueY;
-  const set = (values, planes, span) => {
-    levels = planes; last = values.length - 1; width = span / Math.max(1, last);
-    const all = values.concat(planes.map(p => p.value)), lo = Math.min(...all), hi = Math.max(...all), mid = (lo + hi) / 2, half = (hi - lo) / 2 || 1;
-    high = 1; valueY = v => (v - mid) / half * high;
-    sub = Math.max(1, Math.floor(110 / Math.max(1, last)));
-    const at = i => { const k = Math.min(last - 1, Math.floor(i)); return last ? mix(values[k], values[k + 1], i - k) : values[0]; };
-    const sum = [0];
-    for (let i = 1; i <= last; i++) sum[i] = sum[i - 1] + (values[i - 1] + values[i]) / 2;
-    const area = i => { const k = Math.floor(i); return sum[k] + (i > k ? (i - k) * (values[k] + at(i)) / 2 : 0); };
-    const count = innerWidth < 720 ? 34 : 52;
-    rows = Array.from({ length: count }, (_, r) => {
-      const far = r / (count - 1), hours = far ** 1.15 * last * .42, line = new Float32Array(last * sub + 1);
-      for (let j = 0; j < line.length; j++) {
-        const i = j / sub, from = Math.max(0, i - hours);
-        line[j] = valueY(i - from < .001 ? at(i) : (area(i) - area(from)) / (i - from));
-      }
-      return { z: far ** 1.35 * DEPTH, far, line };
-    });
-  };
-  const size = () => {
-    const ratio = Math.min(devicePixelRatio || 1, 1.75);
-    W = canvas.clientWidth; H = canvas.clientHeight;
-    const w = Math.round(W * ratio), h = Math.round(H * ratio);
-    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  };
-  const draw = ({ reveal = last, turn, tilt, away, zoom, ax, ay, followY = 0, marks = [] }) => {
-    if (!rows) return;
-    size();
-    ctx.clearRect(0, 0, W, H);
-    const cosT = Math.cos(turn), sinT = Math.sin(turn), cosP = Math.cos(tilt), sinP = Math.sin(tilt);
-    const f = zoom * Math.max(W * .8, H * .95), fx = reveal * width;
-    const end = Math.floor(reveal * sub), part = reveal * sub - end;
-    const tip = r => end + 1 < r.line.length ? mix(r.line[end], r.line[end + 1], part) : r.line[end];
-    const fy = tip(rows[0]) * followY;
-    const project = (x, y, z) => {
-      x -= fx; y -= fy;
-      const x1 = x * cosT + z * sinT, z1 = z * cosT - x * sinT;
-      const d = Math.max(.3, z1 * cosP - y * sinP + away);
-      return [W * ax + f * x1 / d, H * ay - f * (y * cosP + z1 * sinP) / d];
-    };
-    const light = project(fx, tip(rows[0]), 0), reach = Math.max(W, H) * .8;
-    const glow = ctx.createRadialGradient(light[0], light[1], 0, light[0], light[1], reach);
-    glow.addColorStop(0, "#fff0cf"); glow.addColorStop(.1, "#ffc67d"); glow.addColorStop(.32, "#c99a78"); glow.addColorStop(.62, "#6fa3a3"); glow.addColorStop(1, "#3d747b");
-    const air = ctx.createRadialGradient(light[0], light[1], 0, light[0], light[1], reach * .75);
-    air.addColorStop(0, "rgba(255,170,90,.30)"); air.addColorStop(.35, "rgba(220,130,80,.10)"); air.addColorStop(1, "rgba(220,130,80,0)");
-    ctx.fillStyle = air; ctx.fillRect(0, 0, W, H);
-
-    const floor = -high * 7, left = -3, right = fx + 7;
-    const strip = (p, z0, z1, far, from, to) => {
-      const y = valueY(p.value), a = project(from, y, z0), b = project(to, y, z0), c = project(to, y, z1), d = project(from, y, z1);
-      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.lineTo(...c); ctx.lineTo(...d); ctx.closePath();
-      ctx.globalAlpha = .13 * (1 - far) ** 1.3; ctx.fillStyle = p.color; ctx.fill();
-    };
-    ctx.lineJoin = "round";
-    for (let r = rows.length - 1; r >= 0; r--) {
-      const row = rows[r], fade = (1 - row.far) ** 1.1;
-      ctx.beginPath();
-      const start = project(0, row.line[0], row.z);
-      ctx.moveTo(...start);
-      for (let j = 1; j <= end; j++) ctx.lineTo(...project(j / sub * width, row.line[j], row.z));
-      const stop = project(fx, tip(row), row.z);
-      ctx.lineTo(...stop);
-      ctx.globalAlpha = mix(.1, 1, fade); ctx.strokeStyle = glow; ctx.lineWidth = r ? mix(.6, 1.15, fade) : 2.4;
-      const line = new Path2D();
-      line.moveTo(...start);
-      for (let j = 1; j <= end; j++) line.lineTo(...project(j / sub * width, row.line[j], row.z));
-      line.lineTo(...stop);
-      ctx.lineTo(...project(fx, floor, row.z)); ctx.lineTo(...project(0, floor, row.z)); ctx.closePath();
-      const keep = ctx.globalAlpha;
-      ctx.globalAlpha = 1; ctx.fillStyle = "#082127"; ctx.fill();
-      ctx.globalAlpha = keep; ctx.stroke(line);
-      const near = r ? rows[r - 1].z : -.12;
-      for (const p of levels) strip(p, row.z, near, row.far, left, fx);
-      if (r) {  /* the cut face at the latest hour, so each layer closes cleanly */
-        ctx.beginPath(); ctx.moveTo(...stop); ctx.lineTo(...project(fx, tip(rows[r - 1]), near));
-        ctx.lineTo(...project(fx, floor, near)); ctx.lineTo(...project(fx, floor, row.z)); ctx.closePath();
-        ctx.globalAlpha = 1; ctx.fillStyle = "#0a272e"; ctx.fill();
-      }
-      for (const p of levels) strip(p, row.z, near, row.far, fx, right);
-    }
-    /* a drop line for each hour under the front line */
-    for (let i = Math.max(0, Math.floor(reveal) - 60); i <= reveal; i++) {
-      const y = rows[0].line[i * sub], a = project(i * width, y, 0), b = project(i * width, y - .75, 0);
-      const drop = ctx.createLinearGradient(0, a[1], 0, b[1]);
-      drop.addColorStop(0, "rgba(255,198,125,.5)"); drop.addColorStop(1, "rgba(255,198,125,0)");
-      ctx.globalAlpha = 1; ctx.strokeStyle = drop; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
-    }
-    /* bright front edge and name of each level */
-    ctx.font = "600 14px " + getComputedStyle(document.body).fontFamily;
-    const used = [];
-    for (const p of levels) {
-      const y = valueY(p.value), a = project(left, y, -.12), b = project(right, y, -.12);
-      ctx.strokeStyle = p.color;
-      for (const [w, o] of [[7, .12], [1.5, .95]]) { ctx.globalAlpha = o; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
-      ctx.textAlign = p.left ? "left" : "right";
-      if (p.left && H < 520) continue;  // no room for words on a phone on its side
-      const tx = p.left ? Math.max(a[0] + 8, 20) : W - Math.max(20, W * .05), k = clamp((tx - a[0]) / (b[0] - a[0] || 1));
-      let ty = mix(a[1], b[1], k) + (p.left ? 24 : -12);
-      while (used.some(u => Math.abs(u - ty) < 18)) ty += 6;
-      if (!p.left) ty = Math.min(ty, H - 118);  // stay above the prices at the bottom
-      used.push(ty);
-      ctx.globalAlpha = 1; ctx.fillStyle = p.color; ctx.lineWidth = 5; ctx.strokeStyle = "#082127"; ctx.strokeText(p.label, tx, ty); ctx.fillText(p.label, tx, ty);
-    }
-    for (const m of marks) if (m.at <= reveal) {
-      const a = project(m.at * width, rows[0].line[m.at * sub], 0), b = project(m.at * width, rows[0].line[m.at * sub] + .42, 0);
-      if (a[0] < 6) continue;
-      ctx.globalAlpha = 1; ctx.strokeStyle = ctx.fillStyle = m.color; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
-      ctx.beginPath(); ctx.arc(...a, 5, 0, 7); ctx.fill();
-      ctx.textAlign = "center"; if (H >= 520) ctx.fillText(m.label, clamp(b[0], 30, W - 30), b[1] - 8);
-    }
-    ctx.globalAlpha = 1;
-    const halo = ctx.createRadialGradient(...light, 0, ...light, 70);
-    halo.addColorStop(0, "rgba(255,240,207,.95)"); halo.addColorStop(.12, "rgba(255,196,120,.6)"); halo.addColorStop(1, "rgba(255,170,90,0)");
-    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(...light, 70, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(...light, 6, 0, 7); ctx.fill();
-  };
-  return { set, draw };
-}
-
-const land = landscape($("land")), ride = landscape($("ride"));
-let tale = null, frame = 0;
-const view = { x: 0, y: 0, toX: 0, toY: 0, scroll: 0, reveal: 0, intro: 0, began: 0 };
-
-function showScenes() {
-  $("open").replaceChildren(...data.accounts.filter(a => a.position).map(a => {
-    const v = a.position.path.at(-1)[2];
-    return el("a", { href: "#after" }, `${a.name}, open trade:`, el("b", { class: tone(v) }, signed(v)), profitWord(v).toLowerCase());
+/* A row of buttons where one is chosen */
+function choices(box, names, chosen, pick) {
+  if (!box.childElementCount) box.append(...names.map(n => {
+    const b = el("button", { type: "button" }, n);
+    b.addEventListener("click", () => pick(n));
+    return b;
   }));
-  const s = data.signal;
-  land.set(data.bars.map(b => b[1]), s.high === null ? [] : [{ value: s.low, color: "#b3bdff", label: levelNames(s)[1] }, { value: s.high, color: "#a5eadd", label: levelNames(s)[0] }], 17);
-
-  const holder = data.accounts.find(a => a.position && a.position.path.length > 1);
-  const ended = data.accounts.flatMap(a => a.trades.map(t => ({ t, a }))).filter(c => c.t.path.length > 1).sort((a, b) => b.t.exit_time - a.t.exit_time)[0];
-  const pick = holder ? { t: holder.position, a: holder, closed: false } : ended ? { ...ended, closed: true } : null;
-  $("story").hidden = !pick;
-  tale = null;
-  if (pick) {
-    const { t, a, closed } = pick, v = t.path.map(p => p[2]);
-    tale = { t, closed, v, best: v.indexOf(Math.max(...v)), worst: v.indexOf(Math.min(...v)), shown: -1 };
-    ride.set(v, [{ value: 0, color: "#a5eadd", label: "Entry: no profit, no loss", left: true }], innerWidth < innerHeight ? 4.6 : 9);
-    $("who").textContent = closed ? `${a.name}, last closed trade` : `${a.name}, trade in progress`;
-    $("why").textContent = t.side === "long" ? "Bought: it wins if gold goes up." : "Sold: it wins if gold goes down.";
-    $("s-start").textContent = num(t.entry);
-    $("big").style.setProperty("--n", Math.max(...v.map(x => signed(x).length)));
-  }
-  $("signal").style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
-  paint(performance.now());
-  wake();
+  [...box.children].forEach(b => b.setAttribute("aria-pressed", b.textContent === chosen));
 }
 
-/* The number only ever shows real hourly values, never something in between. */
-function tell(i) {
-  if (tale.shown === i) return;
-  tale.shown = i;
-  const { t, v, closed } = tale, seen = v.slice(0, i + 1), done = i === v.length - 1, now = v[i];
-  $("big").textContent = signed(now); $("big").className = `huge ${now ? tone(now) : ""}`;
-  $("word").textContent = profitWord(now) + (done ? closed ? " at the end" : " at the last check" : i ? " at this hour" : " at the start");
-  $("clock").textContent = `${date(t.path[i][0])}, ${time(t.path[i][0])}`;
-  $("s-end-name").textContent = done && closed ? "Closed at" : done ? "Gold now" : "Gold at this hour";
-  $("s-gold").textContent = num(done && closed ? t.exit : t.path[i][1]);
-  $("s-best-name").textContent = done ? "Best moment" : "Best so far"; $("s-best").textContent = signed(Math.max(...seen));
-  $("s-worst-name").textContent = done ? "Worst moment" : "Worst so far"; $("s-worst").textContent = signed(Math.min(...seen));
+const signalWord = s => shut(s) ? "Gold is closed" : stale(s) ? "No fresh signal" : s.kind === "trade" && s.over ? "Trade closed" : s.kind === "trade" ? `${sideWord(s.side)} at ${num(s.price)}` : s.kind === "plan" ? "Waiting for a breakout" : s.kind === "wait" ? "Levels not ready yet" : "No trade today";
+function showFacts() {
+  const held = data.accounts.filter(a => a.position), trades = data.accounts.flatMap(a => a.trades);
+  const open = held.reduce((sum, a) => sum + a.position.path.at(-1)[2], 0);
+  $("facts").replaceChildren(...[["Signal", signalWord(data.signal)], ["Open position", held.length ? `${signed(open)} so far` : "None"],
+    ["Closed trades", trades.length ? `${trades.filter(t => t.pnl > 0).length} won of ${trades.length}` : "None yet"], ["Last check", `${date(data.checked)}, ${time(data.checked)}`]]
+    .map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))));
 }
 
-const inView = node => { const r = node.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; };
-function paint(now) {
-  const still = calm.matches, gap = clamp(now - (view.last || now), 0, 100);
-  const ease = still ? 1 : 1 - Math.exp(-gap / 130), quick = still ? 1 : 1 - Math.exp(-gap / 70);
-  view.last = now;
-  if (!view.began) view.began = now;
-  view.intro = still ? 1 : 1 - (1 - clamp((now - view.began) / 1900)) ** 3;
-  view.x = mix(view.x, still ? 0 : view.toX, ease); view.y = mix(view.y, still ? 0 : view.toY, ease);
-  const hero = $("signal").getBoundingClientRect(), go = still ? 0 : clamp(-hero.top / hero.height);
-  view.scroll = mix(view.scroll, go, quick);
-  if (tale) view.reveal = Math.min(view.reveal, tale.v.length - 1);  // a new trade can be shorter than the last one
-  let target = 0;
-  if (tale) {
-    const box = $("story").getBoundingClientRect(), p = clamp(-box.top / Math.max(1, box.height - $("stage").offsetHeight));
-    target = still ? tale.v.length - 1 : clamp((p - .05) / .8) * (tale.v.length - 1);
-    view.reveal = Math.abs(target - view.reveal) < .004 ? target : mix(view.reveal, target, quick);
-  }
-  const phone = innerWidth < 720;
-  if (inView($("signal"))) {
-    const k = view.scroll, i = 1 - view.intro;
-    land.draw({ turn: .5 + view.x * .07 - i * .28 + k * .16, tilt: .34 + view.y * .035 + i * .22 - k * .1, away: 5.2 + i * 2.4 - k * 2.6,
-      zoom: phone ? .62 : .8, ax: phone ? .7 : .7, ay: phone ? .66 : .68 });
-  }
-  if (tale) {
-    const n = tale.v.length - 1, i = Math.min(n, Math.floor(view.reveal + .001));
-    tell(i);
-    if (inView($("stage"))) ride.draw({ reveal: view.reveal, turn: mix(.72, .42, view.reveal / n) + view.x * .05, tilt: .36 + view.y * .03, away: mix(4.2, 5.6, view.reveal / n),
-      zoom: phone ? .62 : .8, ax: phone ? .68 : .66, ay: phone ? .6 : .67, followY: .6,
-      marks: [{ at: tale.best, label: "Best", color: "#8fe3b4" }, { at: tale.worst, label: "Worst", color: "#ff9f8c" }].filter(m => m.at > 0) });
-  }
-  const moving = view.intro < 1 || Math.abs(view.x - view.toX) + Math.abs(view.y - view.toY) > .004 || Math.abs(go - view.scroll) > .001 || view.reveal !== target;
-  return moving && !still;
+/* The phones show small copies of the real numbers. */
+const SCREENS = { Account: ["bots", "The fast bot's fake-money account."], Signal: ["home", "Today's signal and the levels behind it."],
+  Position: ["line", "The open trade and how it is doing."], History: ["clock", "How the closed trades ended."] };
+let screen = "Account";
+function phone(box, name) {
+  const a = data.accounts[0], s = data.signal, p = a.position, v = p?.path.at(-1)[2], trades = a.trades;
+  const won = trades.filter(t => t.pnl > 0).length, closed = trades.reduce((sum, t) => sum + t.pnl, 0);
+  const blue = (top, big, low) => el("div", { class: "blue" }, top, el("strong", {}, big), low);
+  const cell = (k, v, c = "") => el("div", { class: c.includes("wide") ? "wide" : "" }, k, el("strong", { class: c.replace("wide", "").trim() }, v));
+  const level = x => x === null ? "–" : num(x);
+  const parts = {
+    Account: () => [blue("Fast bot, fake money", usd(a.equity), `Started with ${usd(a.start)}`), el("div", { class: "mini" }, cell("Win rate", trades.length ? Math.round(won / trades.length * 100) + "%" : "–"),
+      cell("Total", Math.abs(a.equity - a.start) < .005 ? "$0.00" : signed(a.equity - a.start), tone(a.equity - a.start)), cell("Position", p ? `${p.side === "long" ? "Bought" : "Sold"} ${num(p.entry)}` : "None", "wide"), cell("Gold now", num(data.price), "wide"))],
+    Signal: () => [blue(shut(s) || stale(s) ? "Last signal" : "Today's signal", s.kind === "trade" ? sideWord(s.side) + (s.over ? " (closed)" : "") : s.kind === "plan" ? "Waiting" : s.kind === "wait" ? "Not ready" : "No trade", s.kind === "trade" ? `At ${num(s.price)}, ${time(s.time)}` : "Fast bot"),
+      el("div", { class: "mini" }, cell(levelNames(s)[0], level(s.high), "wide"), cell(levelNames(s)[1], level(s.low), "wide"), cell("Gold now", num(data.price), "wide"))],
+    Position: () => p ? [blue(profitWord(v), signed(v), `${p.side === "long" ? "Bought" : "Sold"} at ${num(p.entry)}`), el("div", { class: "mini" }, cell("Opened", `${date(p.entry_time)}, ${time(p.entry_time)}`, "wide"),
+      cell("Best", signed(Math.max(...p.path.map(x => x[2])))), cell("Worst", signed(Math.min(...p.path.map(x => x[2])))), cell("Gold now", num(data.price), "wide"))]
+      : [blue("Position", "None", "The fast bot is waiting"), el("div", { class: "mini" }, cell("Gold now", num(data.price), "wide"))],
+    History: () => [blue("Closed trades", String(trades.length), trades.length ? `${won} won, total ${signed(closed)}` : "The first one is still to come"),
+      el("div", { class: "mini" }, ...trades.slice(-3).reverse().map(t => cell(`${date(t.exit_time)} · ${sideWord(t.side)}`, signed(t.pnl), `wide ${tone(t.pnl)}`)))],
+  }[name]();
+  const logo = svg("svg", {}); logo.append(svg("use", { href: "#i-logo" }));
+  box.replaceChildren(el("div", { class: "top" }, time(data.checked), el("i")), el("div", { class: "logo" }, logo, "Gold Buddy"), el("div", { class: "screen" }, ...parts),
+    el("div", { class: "foot" }, ...Object.entries(SCREENS).map(([n, [i]]) => el("span", { class: n === name ? "on" : "" }, icon(i)))));
 }
-/* Draw only while something moves and a scene is on screen. */
-function wake() {
-  if (frame || document.hidden || !data) return;
-  frame = requestAnimationFrame(function step(now) {
-    frame = 0;
-    if (paint(now) && (inView($("signal")) || inView($("story")))) wake();
-  });
+function showPhones() {
+  phone($("phone-a"), "Account");
+  phone($("phone-b"), screen);
+  $("screen-text").textContent = SCREENS[screen][1];
+  choices($("screens"), Object.keys(SCREENS), screen, n => { screen = n; showPhones(); });
 }
-addEventListener("scroll", wake, { passive: true });
-addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse") return;
-  view.toX = e.clientX / innerWidth * 2 - 1; view.toY = e.clientY / innerHeight * 2 - 1;
-  wake();
-}, { passive: true });
-document.addEventListener("visibilitychange", wake);
-calm.addEventListener("change", wake);
+
+/* Parts rise into place the first time they come on screen. */
+let riser;
+function watchRise() {
+  if (riser) return;
+  riser = new IntersectionObserver(all => all.forEach(e => {
+    if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add("in"); riser.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -6% 0px" });
+  document.querySelectorAll(".rise").forEach(n => riser.observe(n));
+}
 
 function render() {
-  document.querySelector("main").hidden = false;
-  $("jump").hidden = false;
+  document.querySelectorAll(".ready").forEach(n => n.hidden = false);
   const s = data.signal;
   showSignal(s);
   lineChart($("price"), {
     // each price belongs to the end of its hour; the last hour is still going
-    points: data.bars.map((b, i, all) => [i < all.length - 1 ? b[0] + HOUR : Math.max(b[0] + 1, Math.min(data.checked, b[0] + HOUR)), b[1]]), height: innerWidth < 720 ? 300 : 440, start: s.day + 1, skipClosed: true,
-    series: [{ name: "Gold", color: "var(--gold)", format: num }],
+    points: data.bars.map((b, i, all) => [i < all.length - 1 ? b[0] + HOUR : Math.max(b[0] + 1, Math.min(data.checked, b[0] + HOUR)), b[1]]), height: innerWidth < 621 ? 220 : innerWidth < 720 ? 290 : innerWidth < 1120 ? 360 : 500, start: shut(s) ? null : s.day + 1, skipClosed: true,
+    ranges: data.bars.map(b => [b[3], b[2], b[4]]),
+    series: [{ name: "Gold", color: "var(--brand)", format: num }],
     guides: s.high === null ? [] : [{ value: s.high, label: s.kind === "plan" ? "Buy" : "High" }, { value: s.low, label: s.kind === "plan" ? "Sell" : "Low" }],
     label: "Hourly gold price for the last day or two, with the day's high and low levels",
+    note: i => `from ${num(data.bars[i][3])} to ${num(data.bars[i][2])}`,
   });
-  showScenes();
+  showFacts();
+  showPhones();
   showLive(data.accounts);
   showAccounts(data.accounts);
   showEquity();
   showTrades(data.accounts);
   showChecked();
+  mark();
+  const first = !riser;
+  watchRise();
+  if (first && location.hash) $(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });  // the page was empty when the link was opened
 }
+
+/* Light and dark */
+const root = document.documentElement;
+function paintTheme() {
+  const dark = root.dataset.theme === "dark";
+  document.querySelectorAll(".theme").forEach(b => b.setAttribute("aria-pressed", dark));
+  document.querySelector("meta[name=theme-color]").content = dark ? "#0c0e13" : "#f2f4f9";
+}
+document.querySelectorAll(".theme").forEach(b => b.addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+  paintTheme();
+}));
+paintTheme();
+
+/* Highlight the section on screen in both menus */
+const parts = ["today", "how", "position", "history", "accounts", "help"].map($);
+function mark() {
+  const end = innerHeight + scrollY >= root.scrollHeight - 4;
+  const here = end ? parts.at(-1) : [...parts].reverse().find(p => p.getBoundingClientRect().top < innerHeight * .4) || parts[0];
+  document.querySelectorAll(".jump a").forEach(a => a.hash === "#" + here.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+}
+addEventListener("scroll", mark, { passive: true });
 
 async function load() {
   const sources = location.hostname.endsWith("github.io") ? [RAW, "data.json"] : ["data.json"];
@@ -745,10 +845,10 @@ async function load() {
   for (const url of sources) {
     const before = data;
     try {
-      const reply = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout(10000) });
+      const reply = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`, { signal: AbortSignal.timeout?.(10000) });
       if (!reply.ok) continue;
       const fresh = await reply.json();
-      if (!fresh.checked || !fresh.signal || !fresh.accounts) continue;
+      if (!fresh.checked || !fresh.signal || !fresh.accounts || !fresh.bars?.length || !fresh.equity) continue;
       reached = true;
       if (!data || fresh.checked > data.checked) { data = fresh; render(); }
       if (Date.now() - fresh.checked < 2 * HOUR) break;  // otherwise see if the other copy is newer
@@ -760,8 +860,7 @@ async function load() {
 }
 
 let width = innerWidth;
-addEventListener("resize", () => { if (data && innerWidth !== width) { width = innerWidth; render(); }
-  else wake(); });
+addEventListener("resize", () => { if (data && innerWidth !== width) { width = innerWidth; render(); } });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 setInterval(load, 5 * 60000);
 setInterval(showChecked, 30000);
