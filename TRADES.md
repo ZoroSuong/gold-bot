@@ -2,9 +2,14 @@
 
 ## Fast bot
 
-**Fast bot opened a position: SELL** at 3,602.78, Tue 22 Dec 2026, 17:00 your time. No SL or TP. It closes at 03:00 your time.
+- **Live:** 0 won, 1 lost (0% won), $0.00 won per $1 lost, total -25.10
+- **Backtest:** 49-50% won, $0.98-1.20 won per $1 lost
+- **Sells:** 0 won, 1 lost (0% won), $0.00 won per $1 lost
+- Only 1 trades: too few to judge. Look again at 30.
 
-No closed trades yet.
+| Opened | Closed | Side | In | Out | Result |
+|---|---|---|---|---|---|
+| Tue 22 Dec 2026, 17:00 | Wed 23 Dec 2026, 03:00 | SELL | 3,602.78 | 3,611.82 | -25.10 |
 
 ## Slow bot
 
