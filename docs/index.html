@@ -42,13 +42,13 @@ header h1 { font-size: 1.125rem; font-weight: 700; }
 #land { position: absolute; left: 0; top: calc(-1 * var(--head)); width: 100%; height: calc(100% + var(--head)); }
 #signal > :not(canvas) { position: relative; }
 #day { margin-top: clamp(8px, 3svh, 36px); }
-#headline { font-size: clamp(3.5rem, min(13.5vw, 20svh), 13rem); max-width: 9em; margin: 6px 0 12px; line-height: .86; }
-#detail { max-width: 44ch; color: #cfdcd9; }
-#open { margin-top: 14px; display: grid; gap: 10px; justify-items: start; }
-#open a { text-decoration: none; background: #061a1f; box-shadow: 0 0 0 8px #061a1f; border-bottom: 2px solid var(--gold); padding-bottom: 3px; }
+#headline { font-size: clamp(3.5rem, min(13.5vw, 16.5svh), 13rem); max-width: 9em; margin: 6px 0 16px; line-height: .94; }
+#detail { max-width: 44ch; width: fit-content; color: #dfe9e6; background: rgb(6 26 31 / .72); box-shadow: 0 0 16px 12px rgb(6 26 31 / .72); }
+#open { margin-top: 24px; display: grid; gap: 10px; justify-items: start; }
+#open a { padding-top: 10px; text-decoration: none; background: #061a1f; box-shadow: 0 0 0 8px #061a1f; border-bottom: 2px solid var(--gold); padding-bottom: 3px; }
 #open b { font: 600 1.5rem/1 var(--huge); font-stretch: 75%; margin: 0 .2em; }
 .levels { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; margin: auto calc(-1 * var(--gap)) 0; padding: 48px var(--gap) max(18px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgb(6 26 31 / .88) 45%, var(--bg)); }
-.space { flex: 1 0 clamp(110px, 21svh, 380px); }
+.space { flex: 1 0 clamp(90px, 19svh, 380px); }
 .levels dt { font-size: .9375rem; color: #cfdcd9; display: flex; align-items: center; gap: 7px; }
 .levels dt::before { content: ""; width: 16px; height: 3px; background: var(--c); }
 .levels .point::before { width: 9px; height: 9px; border-radius: 50%; }
@@ -60,7 +60,7 @@ header h1 { font-size: 1.125rem; font-weight: 700; }
 #ride { position: absolute; inset: 0; width: 100%; height: 100%; }
 #stage > :not(canvas) { position: relative; }
 .top { display: flex; justify-content: space-between; gap: 20px; }
-.top a { flex: none; align-self: start; padding: 8px 0; margin-top: -8px; text-underline-offset: 4px; }
+.top a { flex: none; align-self: start; padding: 12px 0; margin-top: -12px; text-underline-offset: 4px; }
 #big { font-size: min(calc(86vw / (var(--n, 8) * .5)), 33svh); line-height: 1; margin: 1.5svh 0 0 -.03em; white-space: nowrap; }
 #word { font-size: clamp(1.125rem, 1rem + .8vw, 1.75rem); font-weight: 600; }
 .sofar { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px 20px; margin: auto calc(-1 * var(--gap)) -22px; padding: 60px var(--gap) 24px; background: linear-gradient(transparent, rgb(6 26 31 / .9) 45%); }
@@ -76,7 +76,7 @@ header h1 { font-size: 1.125rem; font-weight: 700; }
 .tip b { font-size: 1rem; margin-right: 6px; }
 .key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 8px; }
 details { margin-top: 10px; font-size: .9375rem; }
-summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 10px; }
+summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 12px; }
 details .scroll { max-height: 280px; overflow: auto; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -129,6 +129,20 @@ main[hidden] + footer { padding-top: 40px; }
   .trade > summary { grid-template-columns: 10px 1fr auto; }
   .trade > summary .bot { grid-column: 2; grid-row: 2; }
   .trade > summary b { grid-column: 3; grid-row: 1 / 3; }
+}
+@media (max-height: 520px) {  /* phone on its side, or a PC zoomed in */
+  .space { flex-basis: 20px; }
+  #day { margin-top: 0; }
+  #headline { font-size: 2.75rem; margin: 2px 0 8px; }
+  #detail { max-width: 70ch; font-size: .9375rem; line-height: 1.35; }
+  #open { margin-top: 12px; }
+  .levels { padding-top: 14px; padding-bottom: 10px; }
+  .levels dd { font-size: 1.5rem; }
+  #stage { padding-top: 12px; padding-bottom: 10px; }
+  #big { font-size: min(calc(60vw / (var(--n, 8) * .5)), 26svh); margin-top: 0; }
+  #word { font-size: 1rem; }
+  .sofar { grid-template-columns: repeat(4, auto); padding: 20px var(--gap) 14px; margin-bottom: -10px; }
+  .sofar dd { font-size: 1.25rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   #story { height: auto; }
@@ -188,7 +202,7 @@ main[hidden] + footer { padding-top: 40px; }
   </section>
   <section class="band lit">
     <h2>Closed trades</h2>
-    <p class="lead">Tap a trade to see how it went from start to finish.</p>
+    <p class="lead" id="trades-lead">Open a trade to see how it went from start to finish.</p>
     <div id="trades"></div>
   </section>
 </main>
@@ -237,6 +251,7 @@ function showSignal(s) {
   $("day").textContent = "Signal for " + new Date(s.day).toLocaleDateString("en-GB",
     { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
   const at = h => time(s.day + h * HOUR);
+  const night = Math.round((new Date(s.day + 20 * HOUR).setHours(0, 0, 0, 0) - new Date(data.checked).setHours(0, 0, 0, 0)) / DAY) === 1 ? " tomorrow" : "";
   let head, detail;
   if (data.checked > s.day + DAY + HOUR && !(s.kind === "trade" && !s.over)) {
     head = "Gold is closed";
@@ -250,7 +265,7 @@ function showSignal(s) {
       `Whichever comes first, before ${at(15)}. Otherwise there is no trade today.`;
   } else if (s.kind === "trade") {
     head = `${sideWord(s.side)} at ${num(s.price)}`;
-    detail = `Triggered at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}.`);
+    detail = `Triggered at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}${night}.`);
   } else {
     head = "No trade today";
     detail = s.high !== null ? `No hour closed above or below the morning range before ${at(15)}.`
@@ -266,6 +281,13 @@ function showSignal(s) {
   $("now").textContent = num(data.price);
 }
 
+const retired = new WeakMap();  // stops the listeners of the chart that a new one replaces
+function retire(box) {
+  retired.get(box)?.abort();
+  const stop = new AbortController();
+  retired.set(box, stop);
+  return stop.signal;
+}
 const openTables = new Set();  // so an update does not close a table someone is reading
 function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null }) {
   box.replaceChildren();
@@ -332,7 +354,8 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
     points.forEach((p, i) => { if (Math.abs(x(p[0]) - t) < Math.abs(x(points[best][0]) - t)) best = i; });
     show(best);
   });
-  root.addEventListener("pointerleave", hide);
+  root.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hide(); });  // a tap keeps its value on screen
+  document.addEventListener("pointerdown", e => { if (!root.contains(e.target)) hide(); }, { signal: retire(box) });
   root.addEventListener("focus", () => { if (root.matches(":focus-visible")) show(points.length - 1); });
   root.addEventListener("blur", hide);
   root.addEventListener("keydown", e => {
@@ -427,6 +450,7 @@ const opened = new Set();
 function showTrades(accounts) {
   const focused = document.activeElement?.closest("#trades .trade")?.dataset.id;
   const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name, id: a.key + t.entry_time }))).sort((a, b) => b.exit_time - a.exit_time);
+  $("trades-lead").hidden = !all.length;
   if (!all.length) {
     $("trades").replaceChildren(el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first one appears here after a position closes."));
     return;
@@ -567,9 +591,11 @@ function landscape(canvas) {
       ctx.strokeStyle = p.color;
       for (const [w, o] of [[7, .12], [1.5, .95]]) { ctx.globalAlpha = o; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
       ctx.textAlign = p.left ? "left" : "right";
+      if (p.left && H < 520) continue;  // no room for words on a phone on its side
       const tx = p.left ? Math.max(a[0] + 8, 20) : W - Math.max(20, W * .05), k = clamp((tx - a[0]) / (b[0] - a[0] || 1));
       let ty = mix(a[1], b[1], k) + (p.left ? 24 : -12);
       while (used.some(u => Math.abs(u - ty) < 18)) ty += 6;
+      if (!p.left) ty = Math.min(ty, H - 118);  // stay above the prices at the bottom
       used.push(ty);
       ctx.globalAlpha = 1; ctx.fillStyle = p.color; ctx.lineWidth = 5; ctx.strokeStyle = "#082127"; ctx.strokeText(p.label, tx, ty); ctx.fillText(p.label, tx, ty);
     }
@@ -579,7 +605,7 @@ function landscape(canvas) {
       ctx.globalAlpha = 1; ctx.strokeStyle = ctx.fillStyle = m.color; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
       ctx.beginPath(); ctx.arc(...a, 5, 0, 7); ctx.fill();
-      ctx.textAlign = "center"; ctx.fillText(m.label, clamp(b[0], 30, W - 30), b[1] - 8);
+      ctx.textAlign = "center"; if (H >= 520) ctx.fillText(m.label, clamp(b[0], 30, W - 30), b[1] - 8);
     }
     ctx.globalAlpha = 1;
     const halo = ctx.createRadialGradient(...light, 0, ...light, 70);
@@ -690,7 +716,8 @@ function render() {
   const s = data.signal;
   showSignal(s);
   lineChart($("price"), {
-    points: data.bars.map(b => [b[0], b[1]]), height: innerWidth < 720 ? 300 : 440, start: s.day, skipClosed: true,
+    // each price belongs to the end of its hour; the last hour is still going
+    points: data.bars.map((b, i, all) => [i < all.length - 1 ? b[0] + HOUR : Math.max(b[0] + 1, Math.min(data.checked, b[0] + HOUR)), b[1]]), height: innerWidth < 720 ? 300 : 440, start: s.day + 1, skipClosed: true,
     series: [{ name: "Gold", color: "var(--gold)", format: num }],
     guides: s.high === null ? [] : [{ value: s.high, label: s.kind === "plan" ? "Buy" : "High" }, { value: s.low, label: s.kind === "plan" ? "Sell" : "Low" }],
     label: "Hourly gold price for the last day or two, with the day's high and low levels",
