@@ -74,28 +74,47 @@ def clock(hour):
     return f"{hour:02}:00 UTC ({(hour + LOCAL_HOURS) % 24:02}:00 your time)"
 
 
-def daily_signal(bars):
-    """Today's one signal in words. The last bar is still forming."""
+def signal_plan(bars):
+    """Today's one signal as data. The last bar is still forming.
+
+    kind is wait (levels not ready), plan (levels set), trade (triggered) or none.
+    """
     day = bars[-1].time // DAY_MS
     hour = bars[-1].time // HOUR % 24
     today = [(b, side) for b, side in zip(bars[:-1], RULE(bars)) if b.time // DAY_MS == day]
-    text = f"Signal for {stamp(bars[-1].time)[:10]}: "
     night = [b for b, _ in today if b.time // HOUR % 24 < 7]
+    plan = {"kind": "wait", "day": day * DAY_MS, "high": None, "low": None, "side": None,
+            "price": None, "time": None, "over": hour >= 20}
     if hour < 7:
-        return text + f"WAIT. Today's levels are ready after {clock(7)}."
+        return plan
     if not night:
-        return text + "NO TRADE. No morning prices (weekend or holiday)."
-    high, low = max(b.high for b in night), min(b.low for b in night)
+        return {**plan, "kind": "none"}
+    plan.update(kind="none" if hour >= 15 else "plan", high=max(b.high for b in night),
+                low=min(b.low for b in night))
     for i, (bar, side) in enumerate(today):
         if side:
             fill = today[i + 1][0].open if i + 1 < len(today) else bars[-1].open
-            end = "Closed at" if hour >= 20 else "Close it at"
-            return (text + f"{'BUY' if side > 0 else 'SELL'} at about {fill:,.2f}, triggered at "
-                    f"{clock(bar.time // HOUR % 24 + 1)}. {end} {clock(20)}.")
-    if hour >= 15:
-        return text + f"NO TRADE. Price stayed between {low:,.2f} and {high:,.2f}."
-    return (text + f"BUY if an hour closes above {high:,.2f}, SELL if one closes below {low:,.2f}. "
-            f"Whichever comes first, before {clock(15)}. Otherwise no trade.")
+            return {**plan, "kind": "trade", "side": "long" if side > 0 else "short",
+                    "price": fill, "time": bar.time + HOUR}
+    return plan
+
+
+def daily_signal(bars):
+    """Today's one signal in words."""
+    p = signal_plan(bars)
+    text = f"Signal for {stamp(p['day'])[:10]}: "
+    if p["kind"] == "wait":
+        return text + f"WAIT. Today's levels are ready after {clock(7)}."
+    if p["high"] is None:
+        return text + "NO TRADE. No morning prices (weekend or holiday)."
+    if p["kind"] == "trade":
+        return (text + f"{'BUY' if p['side'] == 'long' else 'SELL'} at about {p['price']:,.2f}, "
+                f"triggered at {clock(p['time'] // HOUR % 24)}. "
+                f"{'Closed at' if p['over'] else 'Close it at'} {clock(20)}.")
+    if p["kind"] == "none":
+        return text + f"NO TRADE. Price stayed between {p['low']:,.2f} and {p['high']:,.2f}."
+    return (text + f"BUY if an hour closes above {p['high']:,.2f}, SELL if one closes below "
+            f"{p['low']:,.2f}. Whichever comes first, before {clock(15)}. Otherwise no trade.")
 
 
 def summary(s):

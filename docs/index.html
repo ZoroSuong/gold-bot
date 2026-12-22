@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gold Buddy</title>
+<meta name="apple-mobile-web-app-title" content="Gold Buddy">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 9h14l6 15H3z' fill='%23c08a1e'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #e9eeec; --surface: #ffffff; --ink: #14211e; --muted: #56655f; --line: #d3dbd8;
+  --gold: #94680a; --good: #0a7440; --bad: #b92f2c;
+  --fast: #257de0; --slow: #f47230;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e1513; --surface: #17201e; --ink: #e9efec; --muted: #9aa8a3; --line: #2d3936;
+    --gold: #deb158; --good: #4cc383; --bad: #f08480;
+    --fast: #338ced; --slow: #e76624;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main, header, footer { max-width: 1000px; margin: 0 auto; padding-inline: 20px; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 1.125rem; font-weight: 650; }
+.muted { color: var(--muted); }
+.small { font-size: .875rem; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding-block: 20px 16px; }
+header h1 { font-size: 1.125rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+header .bar { width: 24px; height: 12px; background: var(--gold); clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%); }
+.tag { border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; font-size: .875rem; background: var(--surface); }
+#checked { margin-left: auto; font-size: .875rem; color: var(--muted); }
+#checked.late { color: var(--bad); font-weight: 600; }
+
+section { background: var(--surface); border-radius: 10px; padding: 24px; margin-bottom: 16px; }
+
+#signal h2 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); line-height: 1.12; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
+#signal .detail { margin-top: 8px; max-width: 60ch; color: var(--muted); }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); margin: 24px 0 8px; border-block: 1px solid var(--line); }
+.levels div { padding: 12px 0 12px 16px; border-left: 1px solid var(--line); }
+.levels div:first-child { padding-left: 0; border-left: 0; }
+.levels dt { font-size: .875rem; color: var(--muted); }
+.levels dd { margin: 0; font-size: clamp(1.0625rem, .8rem + 1.5vw, 1.625rem); font-weight: 650; }
+.levels { margin-inline: 0; }
+
+.chart { position: relative; margin-top: 12px; }
+.chart svg { display: block; width: 100%; touch-action: pan-y; border-radius: 4px; }
+.chart svg:focus-visible, summary:focus-visible { outline: 2px solid var(--fast); outline-offset: 3px; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.chart text.strong { fill: var(--ink); font-weight: 600; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; white-space: nowrap; font-size: .8125rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / .14);
+}
+.tip b { font-size: .9375rem; margin-right: 6px; }
+.key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+details { margin-top: 8px; font-size: .875rem; }
+summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 4px; }
+details .scroll { max-height: 260px; overflow: auto; }
+
+.accounts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin-bottom: 16px; }
+.accounts section { margin: 0; }
+.money { font-size: 2rem; font-weight: 650; letter-spacing: -.01em; margin-top: 10px; line-height: 1.2; }
+.good { color: var(--good); } .bad { color: var(--bad); }
+.facts { margin: 16px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; font-size: .9375rem; }
+.facts dt { color: var(--muted); } .facts dd { margin: 0; text-align: right; }
+.meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: 16px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--muted); }
+
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9375rem; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: .875rem; }
+th, td { padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.n, td.n { text-align: right; } th:last-child, td:last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom: 0; }
+footer { padding-block: 12px 40px; font-size: .875rem; color: var(--muted); }
+footer p { max-width: 70ch; margin-bottom: 8px; }
+@media (max-width: 520px) {
+  main, header, footer { padding-inline: 12px; }
+  section { padding: 20px 16px; }
+  #checked { margin-left: 0; width: 100%; }
+  .levels div { padding-left: 10px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="bar" aria-hidden="true"></span>Gold Buddy</h1>
+  <span class="tag">Fake money</span>
+  <span id="checked" role="status">Loading…</span>
+</header>
+<main hidden>
+  <section id="signal">
+    <p class="muted" id="day"></p>
+    <h2 id="headline"></h2>
+    <p class="detail" id="detail"></p>
+    <dl class="levels">
+      <div><dt>Buy above</dt><dd id="high"></dd></div>
+      <div><dt>Gold now</dt><dd id="now"></dd></div>
+      <div><dt>Sell below</dt><dd id="low"></dd></div>
+    </dl>
+    <div class="chart" id="price"></div>
+  </section>
+  <div class="accounts" id="accounts"></div>
+  <section>
+    <h2>Account value</h2>
+    <p class="small muted" id="legend"></p>
+    <div class="chart" id="equity"></div>
+  </section>
+  <section>
+    <h2>Closed trades</h2>
+    <div id="trades"></div>
+  </section>
+</main>
+<footer>
+  <p>This is a practice test. The fast bot lost about 5% in total on 2020 to 2026 prices, and the slow bot earned far less than simply holding gold. Neither is proven to make money, and the fast bot has no stop loss.</p>
+  <p>Prices are gold futures, about 10 minutes late, and differ from a broker's XAUUSD price. The bots check about once an hour. All times are in your local time.</p>
+</footer>
+<script>
+"use strict";
+const HOUR = 3600000, DAY = 24 * HOUR, TRADES_NEEDED = 30;
+const RAW = "https://raw.githubusercontent.com/ZoroSuong/gold-bot/main/docs/data.json";
+const $ = id => document.getElementById(id);
+const num = v => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usd = v => (v < 0 ? "−$" : "$") + num(Math.abs(v));
+const signed = v => (v > 0 ? "+" : "") + usd(v);
+const time = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const date = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const sideWord = s => s === "long" ? "Buy" : "Sell";
+let data;
+
+function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  node.append(...children);
+  return node;
+}
+function svg(tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function table(head, rows) {
+  const cell = (tag, c) => {
+    const v = c !== null && typeof c === "object" ? c : { text: c };
+    return el(tag, { class: [v.n && "n", v.tone].filter(Boolean).join(" ") }, String(v.text));
+  };
+  return el("div", { class: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, ...head.map(h => cell("th", h)))),
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => cell("td", c)))))));
+}
+
+function showSignal(s) {
+  $("day").textContent = "Signal for " + new Date(s.day).toLocaleDateString("en-GB",
+    { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+  const at = h => time(s.day + h * HOUR);
+  let head, detail;
+  if (s.kind === "wait") {
+    head = "Waiting for today's levels";
+    detail = `They are ready after ${at(7)}.`;
+  } else if (s.kind === "plan") {
+    head = "Waiting for a breakout";
+    detail = `Buy if an hour closes above the top line, sell if one closes below the bottom line. ` +
+      `Whichever comes first, before ${at(15)}. Otherwise there is no trade today.`;
+  } else if (s.kind === "trade") {
+    head = `${sideWord(s.side)} at ${num(s.price)}`;
+    detail = `Triggered at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : `The trade closes at ${at(20)}.`);
+  } else {
+    head = "No trade today";
+    detail = s.high === null ? "There were no morning prices, so this is a weekend or a holiday."
+      : `Gold stayed inside its morning range until ${at(15)}.`;
+  }
+  $("headline").textContent = head;
+  $("detail").textContent = detail;
+  $("high").textContent = s.high === null ? "–" : num(s.high);
+  $("low").textContent = s.low === null ? "–" : num(s.low);
+  $("now").textContent = num(data.price);
+}
+
+function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false }) {
+  box.replaceChildren();
+  const W = Math.max(280, box.clientWidth), H = height, L = 4, R = 62, T = 14, B = 26;
+  const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value));
+  let lo = Math.min(...values), hi = Math.max(...values);
+  const pad = (hi - lo) * .08 || hi * .01;
+  lo -= pad; hi += pad;
+  const t0 = points[0][0], t1 = points.at(-1)[0];
+  const place = new Map(points.map((p, i) => [p[0], i]));  // equal steps, so closed hours take no room
+  const x = t => L + (W - L - R) * (skipClosed ? place.get(t) / (points.length - 1 || 1) : (t - t0) / (t1 - t0 || 1));
+  const y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", tabindex: 0, "aria-label": label });
+
+  const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map(k => k * mag).find(k => k >= raw);
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    root.append(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1 }));
+    if (!guides.some(g => Math.abs(y(g.value) - y(v)) < 15))
+      root.append(svg("text", { x: W - R + 8, y: y(v) + 4 }, v.toLocaleString("en-US", { maximumFractionDigits: step < 1 ? 2 : 0 })));
+  }
+  const first = points.find(p => p[0] >= start);
+  if (start !== null && start > t0 && first) {
+    root.append(svg("rect", { x: x(first[0]), y: T, width: Math.max(0, W - R - x(first[0])), height: H - T - B, fill: "var(--gold)", opacity: .08 }));
+    if (W - R - x(first[0]) > 40) root.append(svg("text", { x: x(first[0]) + 6, y: T + 14 }, "Today"));
+  }
+  for (const g of guides) {
+    root.append(svg("line", { x1: L, x2: W - R, y1: y(g.value), y2: y(g.value), stroke: "var(--ink)", "stroke-width": 1.5, "stroke-dasharray": "5 4" }));
+    root.append(svg("text", { x: W - R + 8, y: y(g.value) + 4, class: "strong" }, g.label));
+  }
+  const wide = t1 - t0 > 3 * DAY, count = W < 500 ? 3 : 5;
+  for (let i = 0; i < count; i++) {
+    const t = skipClosed ? points[Math.round((points.length - 1) * i / (count - 1))][0] : t0 + (t1 - t0) * i / (count - 1);
+    root.append(svg("text", { x: x(t), y: H - 6, "text-anchor": i === 0 ? "start" : i === count - 1 ? "end" : "middle" },
+      wide && !skipClosed ? date(t) : W < 500 ? time(t) : `${date(t)}, ${time(t)}`));
+  }
+  series.forEach((s, k) => {
+    root.append(svg("path", { d: points.map((p, i) => `${i ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""),
+      fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const last = points.at(-1);
+    root.append(svg("circle", { cx: x(last[0]), cy: y(last[k + 1]), r: 4, fill: s.color, stroke: "var(--surface)", "stroke-width": 2 }));
+  });
+
+  const cross = svg("line", { y1: T, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" });
+  const tip = el("div", { class: "tip", hidden: "" });
+  root.append(cross);
+  let index = points.length - 1;
+  const show = i => {
+    index = Math.max(0, Math.min(points.length - 1, i));
+    const p = points[index], px = x(p[0]);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(...series.map((s, k) => el("div", {}, el("span", { class: "key", style: `background:${s.color}` }),
+      el("b", {}, s.format(p[k + 1])), s.name)), el("div", { class: "muted" }, `${date(p[0])}, ${time(p[0])}`));
+    tip.hidden = false;
+    const scale = root.clientWidth / W, w = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(box.clientWidth - w, px * scale + (px * scale > box.clientWidth / 2 ? -w - 12 : 12))) + "px";
+  };
+  const hide = () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); };
+  root.addEventListener("pointermove", e => {
+    const t = (e.clientX - root.getBoundingClientRect().left) * W / root.clientWidth;
+    let best = 0;
+    points.forEach((p, i) => { if (Math.abs(x(p[0]) - t) < Math.abs(x(points[best][0]) - t)) best = i; });
+    show(best);
+  });
+  root.addEventListener("pointerleave", hide);
+  root.addEventListener("focus", () => { if (root.matches(":focus-visible")) show(points.length - 1); });
+  root.addEventListener("blur", hide);
+  root.addEventListener("keydown", e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (move) { e.preventDefault(); show(index + move); }
+  });
+  const more = el("details", {}, el("summary", {}, "Show as a table"));
+  more.addEventListener("toggle", () => {
+    if (more.open && more.children.length === 1)
+      more.append(table(["Time", ...series.map(s => ({ text: s.name, n: true }))],
+        points.slice().reverse().map(p => [`${date(p[0])}, ${time(p[0])}`, ...series.map((s, k) => ({ text: s.format(p[k + 1]), n: true }))])));
+  });
+  box.append(root, tip, more);
+}
+
+function showAccounts(accounts) {
+  $("accounts").replaceChildren(...accounts.map(a => {
+    const change = a.equity - a.start, won = a.trades.filter(t => t.pnl > 0).length, n = a.trades.length;
+    const tone = change > .005 ? "good" : change < -.005 ? "bad" : "muted";
+    const p = a.position;
+    const facts = el("dl", { class: "facts" });
+    const fact = (k, v) => facts.append(el("dt", {}, k), el("dd", {}, v));
+    fact("Position", p ? `${p.side === "long" ? "Bought" : "Sold"} at ${num(p.entry)}` : "None");
+    if (p && p.stop) fact("Stop", num(p.stop));
+    fact("Closed trades", n ? `${n} (${won} won, ${n - won} lost)` : "None yet");
+    const card = el("section", {}, el("h2", {}, a.name), el("p", { class: "small muted" }, a.about),
+      el("p", { class: "money" }, usd(a.equity)),
+      el("p", { class: tone }, Math.abs(change) < .005 ? "No change yet" : `${signed(change)} (${change > 0 ? "+" : "−"}${Math.abs(change / a.start * 100).toFixed(2)}%) since the start`), facts);
+    if (a.key === "fast") {
+      const fill = el("i");
+      fill.style.width = Math.min(100, n / TRADES_NEEDED * 100) + "%";
+      card.append(el("div", { class: "meter", role: "img", "aria-label": `${n} of ${TRADES_NEEDED} trades` }, fill),
+        el("p", { class: "small muted", style: "margin-top:6px" }, n < TRADES_NEEDED
+          ? `${n} of ${TRADES_NEEDED} trades before the results mean much` : "Enough trades for a first real look"));
+    }
+    return card;
+  }));
+}
+
+function showEquity() {
+  const colors = { fast: "var(--fast)", slow: "var(--slow)" };
+  const series = data.accounts.map(a => ({ name: a.name, color: colors[a.key], format: usd }));
+  $("legend").replaceChildren(...series.flatMap(s => [el("span", { class: "key", style: `background:${s.color}` }), s.name + "\u2003"]));
+  if (data.equity.length < 2) {
+    $("equity").replaceChildren(el("p", { class: "muted" }, "The chart starts after the next hourly check."));
+    return;
+  }
+  lineChart($("equity"), { points: data.equity, series, height: 220, label: "Value of both practice accounts over time" });
+}
+
+function showTrades(accounts) {
+  const all = accounts.flatMap(a => a.trades.map(t => ({ ...t, bot: a.name }))).sort((a, b) => b.exit_time - a.exit_time);
+  $("trades").replaceChildren(all.length
+    ? table(["Closed", { text: "Result", n: true }, "Side", { text: "In", n: true }, { text: "Out", n: true }, "Bot"],
+      all.map(t => [date(t.exit_time), { text: signed(t.pnl), n: true, tone: t.pnl > 0 ? "good" : "bad" }, sideWord(t.side),
+        { text: num(t.entry), n: true }, { text: num(t.exit), n: true }, t.bot]))
+    : el("p", { class: "muted", style: "margin-top:8px" }, "No closed trades yet. The first result appears here after a position closes."));
+}
+
+function showChecked() {
+  if (!data) return;
+  const minutes = Math.max(0, Math.round((Date.now() - data.checked) / 60000)), late = minutes > 240;
+  const ago = minutes < 1 ? "just now" : minutes < 90 ? `${minutes} min ago` : `${Math.round(minutes / 60)} hours ago`;
+  $("checked").className = late || !data.ok ? "late" : "";
+  $("checked").textContent = late ? `The bot has stopped checking. Last check: ${ago}`
+    : data.ok ? `Checked ${ago}` : `Checked ${ago}, but with errors`;
+}
+
+function render() {
+  document.querySelector("main").hidden = false;
+  const s = data.signal;
+  showSignal(s);
+  lineChart($("price"), {
+    points: data.bars.map(b => [b[0], b[1]]), height: 280, start: s.day, skipClosed: true,
+    series: [{ name: "Gold", color: "var(--gold)", format: num }],
+    guides: s.high === null ? [] : [{ value: s.high, label: "Buy" }, { value: s.low, label: "Sell" }],
+    label: "Hourly gold price for the last day or two, with today's buy and sell levels",
+  });
+  showAccounts(data.accounts);
+  showEquity();
+  showTrades(data.accounts);
+  showChecked();
+}
+
+async function load() {
+  const sources = location.hostname.endsWith("github.io") ? [RAW, "data.json"] : ["data.json"];
+  for (const url of sources) {
+    try {
+      const reply = await fetch(`${url}?t=${Math.floor(Date.now() / 60000)}`);
+      if (!reply.ok) continue;
+      const fresh = await reply.json();
+      if (!data || fresh.checked !== data.checked) { data = fresh; render(); }
+      return;
+    } catch (error) { console.warn("Could not load", url, error); }
+  }
+  if (!data) $("checked").textContent = "Could not load the results. Check your internet and reload.";
+}
+
+let width = innerWidth;
+addEventListener("resize", () => { if (data && innerWidth !== width) { width = innerWidth; render(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+setInterval(load, 5 * 60000);
+setInterval(showChecked, 30000);
+load();
+</script>
+</body>
+</html>
