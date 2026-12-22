@@ -56,4 +56,6 @@ Commands: `python fast_bot.py backtest`, `paper` or `status`. Tests: `python tes
 - **Why this rule:** `compare_fast.py` ranked nine rules on 2020-2023. The winner lost heavily afterwards,
   so this one was picked with hindsight, for its trade count and recent results. Expect worse than the
   recent numbers.
+- **Daily signal:** `python fast_bot.py status` shows today's buy and sell levels, or the trade that triggered,
+  or NO TRADE. For practice only.
 - Prices arrive about 10 minutes late, so paper fills are a little better than real ones would be.

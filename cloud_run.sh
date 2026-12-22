@@ -20,9 +20,11 @@ check fast_bot.py
   echo "Last checked $(date -u '+%Y-%m-%d %H:%M') UTC$([ "$failed" = 1 ] && echo ', WITH ERRORS')"
   echo
   echo '```'
-  "$PY" bot.py status
-  echo
+  echo "FAST BOT (practice signal, not proven to make money)"
   "$PY" fast_bot.py status
+  echo
+  echo "SLOW BOT"
+  "$PY" bot.py status
   echo '```'
 } > STATUS.md
 cat STATUS.md

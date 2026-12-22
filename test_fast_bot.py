@@ -5,7 +5,7 @@ from unittest import mock
 
 from bot import Bar
 from compare_fast import HOUR, asia_long, day_breakout, market_open, simulate
-from fast_bot import RULE, START_CASH, equity, new_account, step
+from fast_bot import RULE, START_CASH, daily_signal, equity, new_account, step
 
 
 def hourly(n, seed):
@@ -63,6 +63,23 @@ class FastBotTest(unittest.TestCase):
         bars[12] = Bar(bars[12].time, 100, 100, 95, 96)
         wanted = day_breakout(0, 7, False)(bars)
         self.assertEqual(wanted, [0] * 9 + [1] * 3 + [1] * 7 + [0] * 5)
+
+    def test_daily_signal(self):
+        start = 1_704_153_600_000
+        flat = [Bar(start + h * HOUR, 100, 101, 99, 100) for h in range(24)]
+        self.assertIn("WAIT", daily_signal(flat[:7]))
+        self.assertIn("BUY if an hour closes above 101.00, SELL if one closes below 99.00",
+                      daily_signal(flat[:8]))
+        self.assertIn("NO TRADE", daily_signal(flat[:16]))
+        for close, word in ((102, "BUY"), (98, "SELL")):
+            bars = list(flat)
+            bars[9] = Bar(bars[9].time, 100, 103, 97, close)
+            bars[10] = Bar(bars[10].time, close, close, close, close)
+            self.assertIn("BUY if", daily_signal(bars[:10]))  # hour 9 is not finished yet
+            for end, ending in ((11, "Close it at"), (24, "Closed at")):
+                text = daily_signal(bars[:end])
+                self.assertIn(f"{word} at about {close}.00, triggered at 10:00 UTC", text)
+                self.assertIn(ending, text)
 
     def test_short_profits_when_price_falls(self):
         s = new_account(0)

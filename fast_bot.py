@@ -20,6 +20,7 @@ from compare_fast import (COST, HOUR, RULES, SWAP_LONG, SWAP_SHORT, futures_bars
 STATE = ROOT / "fast_paper_state.json"
 RULE = RULES["London breakout"]
 START_CASH = 10_000
+LOCAL_HOURS = 7  # your clock is this many hours ahead of UTC
 
 
 def new_account(opened):
@@ -69,6 +70,34 @@ def step(s, bars):
     return messages
 
 
+def clock(hour):
+    return f"{hour:02}:00 UTC ({(hour + LOCAL_HOURS) % 24:02}:00 your time)"
+
+
+def daily_signal(bars):
+    """Today's one signal in words. The last bar is still forming."""
+    day = bars[-1].time // DAY_MS
+    hour = bars[-1].time // HOUR % 24
+    today = [(b, side) for b, side in zip(bars[:-1], RULE(bars)) if b.time // DAY_MS == day]
+    text = f"Signal for {stamp(bars[-1].time)[:10]}: "
+    night = [b for b, _ in today if b.time // HOUR % 24 < 7]
+    if hour < 7:
+        return text + f"WAIT. Today's levels are ready after {clock(7)}."
+    if not night:
+        return text + "NO TRADE. No morning prices (weekend or holiday)."
+    high, low = max(b.high for b in night), min(b.low for b in night)
+    for i, (bar, side) in enumerate(today):
+        if side:
+            fill = today[i + 1][0].open if i + 1 < len(today) else bars[-1].open
+            end = "Closed at" if hour >= 20 else "Close it at"
+            return (text + f"{'BUY' if side > 0 else 'SELL'} at about {fill:,.2f}, triggered at "
+                    f"{clock(bar.time // HOUR % 24 + 1)}. {end} {clock(20)}.")
+    if hour >= 15:
+        return text + f"NO TRADE. Price stayed between {low:,.2f} and {high:,.2f}."
+    return (text + f"BUY if an hour closes above {high:,.2f}, SELL if one closes below {low:,.2f}. "
+            f"Whichever comes first, before {clock(15)}. Otherwise no trade.")
+
+
 def summary(s):
     total = equity(s, s["price"])
     position = (f"{'long' if s['qty'] > 0 else 'short'} from {s['entry']:,.2f}" if s["qty"]
@@ -111,6 +140,10 @@ def paper(once):
             bars = futures_bars(min(725, int(away) + 7))
             s = s or new_account(bars[-1].time)
             messages = step(s, bars)
+            signal = daily_signal(bars)
+            if signal != s.get("signal"):
+                messages.append(signal)
+                s["signal"] = signal
             save_state(s, STATE)
             for message in messages:
                 print(message)
@@ -140,8 +173,11 @@ def main():
         except KeyboardInterrupt:
             print("\nStopped. Progress is saved.")
     else:
-        print(summary(json.loads(STATE.read_text(encoding="utf-8"))) if STATE.exists()
-              else "No fast paper account yet.")
+        if not STATE.exists():
+            raise SystemExit("No fast paper account yet.")
+        s = json.loads(STATE.read_text(encoding="utf-8"))
+        print(s.get("signal", "No signal yet."))
+        print(summary(s))
 
 
 if __name__ == "__main__":
