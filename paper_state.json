@@ -1,0 +1,35 @@
+{
+  "config": {
+    "symbols": [
+      "GC=F"
+    ],
+    "starting_cash": 10000,
+    "fee": 0.0,
+    "slippage": 0.0005,
+    "swap_per_year": 0.06,
+    "risk_per_trade": 0.02,
+    "breakout_bars": 55,
+    "exit_bars": 20,
+    "trend_bars": 200,
+    "atr_bars": 20,
+    "stop_atr": 3.0
+  },
+  "accounts": {
+    "GC=F": {
+      "cash": 10000.0,
+      "qty": 0.0,
+      "stop": 0.0,
+      "entry_time": null,
+      "entry_price": 0.0,
+      "cost": 0.0,
+      "pending": null,
+      "atr": 115.04501953125,
+      "opened": 1797897600000,
+      "closed": 1797811200000,
+      "trades": []
+    }
+  },
+  "prices": {
+    "GC=F": 3611.10009765625
+  }
+}

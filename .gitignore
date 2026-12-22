@@ -1,0 +1,4 @@
+__pycache__/
+*.lock
+*.tmp
+paxg_1h.json
