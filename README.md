@@ -43,7 +43,7 @@ No strategy earned more than simply holding gold after 2016, even when holding p
 GitHub runs both bots about once an hour (`.github/workflows/bots.yml`), whether or not the PC is on.
 Each run catches up on missed prices and saves the accounts and `STATUS.md` in this repository.
 
-- **Website:** https://zorosuong.github.io/gold-bot/ (`docs/index.html`, drawn from `docs/data.json`).
+- **Website (Evodia):** https://zorosuong.github.io/gold-bot/ (`docs/index.html`, drawn from `docs/data.json`).
 - **See results:** open `STATUS.md` on GitHub, or double-click `check_bots.cmd` on the PC.
 - **Alerts:** `report.py` comments on the "Gold bot alerts" issue when a position opens and when it closes.
 - **Journal:** `TRADES.md` lists every trade and compares live results with the backtest.

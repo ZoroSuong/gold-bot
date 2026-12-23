@@ -46,7 +46,7 @@ def record(trades):
 
 def opened_text(name, p):
     text = (f"**{name} opened a position: {'BUY' if p['side'] == 'long' else 'SELL'}** "
-            f"at {p['entry']:,.2f}, {when(p['entry_time'])}.")
+            f"at {p['entry']:,.2f}, {when(p['entry_time'])} (fake money).")
     if p.get("stop"):
         return text + f" Stop at {p['stop']:,.2f} (SL). No TP."
     return text + (" No SL or TP. It closes at 03:00 your time." if name == "Fast bot" else "")
