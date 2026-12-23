@@ -1,13 +1,13 @@
 # Gold paper bots (fake money)
 
-Last checked 2026-12-23 16:28 UTC
+Last checked 2026-12-23 16:59 UTC
 
 ```
 FAST BOT (practice signal, not proven to make money)
 Signal for 2026-12-23: SELL at about 3,591.08, triggered at 14:00 UTC (21:00 your time). SL 3,662.90, TP 3,447.44. Close it at 20:00 UTC (03:00 your time) if neither is hit.
-Fast paper account $9,974.29 (-0.26%), gold at 3,591.30, short from 3,591.08, 1 closed trades
+Fast paper account $9,943.46 (-0.57%), gold at 3,602.40, short from 3,591.08, 1 closed trades
 
 SLOW BOT
 Paper account $10,000.00 (+0.00%)
-  GC=F at 3,590.70: no position, 0 closed trades
+  GC=F at 3,601.70: no position, 0 closed trades
 ```
