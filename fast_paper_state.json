@@ -4,8 +4,8 @@
   "entry": 3602.7793,
   "entry_time": 1797933600000,
   "before": 10000.0,
-  "opened": 1798002000000,
-  "price": 3604.89990234375,
+  "opened": 1798009200000,
+  "price": 3607.89990234375,
   "trades": [
     {
       "side": "short",
@@ -17,5 +17,5 @@
       "pnl": -25.100115557399477
     }
   ],
-  "signal": "Signal for 2026-12-23: WAIT. Today's levels are ready after 07:00 UTC (14:00 your time)."
+  "signal": "Signal for 2026-12-23: BUY if an hour closes above 3,626.80, SELL if one closes below 3,596.90. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade."
 }
