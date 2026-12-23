@@ -40,12 +40,12 @@ No strategy earned more than simply holding gold after 2016, even when holding p
 
 ## Running in the cloud
 
-GitHub runs both bots about once an hour (`.github/workflows/bots.yml`), whether or not the PC is on.
+GitHub runs both bots about once an hour, and more often on weekdays from 07:00 to 21:00 UTC (`.github/workflows/bots.yml`), whether or not the PC is on.
 Each run catches up on missed prices and saves the accounts and `STATUS.md` in this repository.
 
 - **Website (Evodia):** https://zorosuong.github.io/gold-bot/ (`docs/index.html`, drawn from `docs/data.json`).
 - **See results:** open `STATUS.md` on GitHub, or double-click `check_bots.cmd` on the PC.
-- **Alerts:** `report.py` comments on the "Gold bot alerts" issue when a position opens and when it closes.
+- **Alerts:** `report.py` comments on the "Gold bot alerts" issue with the day's signal, and when a position opens and closes.
 - **Journal:** `TRADES.md` lists every trade and compares live results with the backtest.
 - **Do not run `paper` on the PC too**, or there will be two different sets of results.
 - **Stop it:** GitHub > Actions > Paper bots > menu > Disable workflow.
@@ -56,8 +56,9 @@ Each run catches up on missed prices and saves the accounts and `STATUS.md` in t
 Commands: `python fast_bot.py backtest`, `paper` or `status`. Tests: `python test_fast_bot.py`.
 
 - **Rule (London breakout):** note the high and low from 00:00 to 07:00 UTC. If an hour then closes above
-  the high, buy; below the low, sell short. One trade a day, closed at 20:00 UTC. No trades on US holidays, when gold closes early. All-in, no leverage,
-  and **no stop loss**.
+  the high, buy; below the low, sell short. One trade a day, closed at 20:00 UTC. No trades on US holidays, when gold closes early. All-in, no leverage.
+- **SL 2% and TP 4%** from the entry since 23 December 2026, for safety, not for more profit: `compare_sltp.py`
+  found no setting that beat having none in every test. The first trade had neither.
 - **Results (holidays included):** slightly lost money overall on PAXG (gold token) 2020-2026, with losing early years and a
   good 2026. Gained on the last two years of gold futures.
 - **Why this rule:** `compare_fast.py` ranked nine rules on 2020-2023. The winner lost heavily afterwards,

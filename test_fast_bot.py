@@ -28,7 +28,7 @@ class FastBotTest(unittest.TestCase):
             bars = hourly(3000, 1)
             while rule(bars)[-2] != rule(bars)[-3]:
                 bars.pop()  # the comparison leaves out a trade made in the final hour
-            with mock.patch("fast_bot.RULE", rule):
+            with mock.patch("fast_bot.RULE", rule), mock.patch("fast_bot.SL", 9), mock.patch("fast_bot.TP", 9):
                 s = new_account(bars[0].time)
                 step(s, bars)
             curve = simulate(bars, rule(bars))
@@ -90,6 +90,7 @@ class FastBotTest(unittest.TestCase):
             bars[10] = Bar(bars[10].time, close, close, close, close)
         return bars
 
+    @mock.patch("fast_bot.SL", 0.05)
     def test_revised_morning_does_not_close_an_open_trade(self):
         bars = self.day(102)
         s = new_account(bars[0].time)
@@ -118,6 +119,32 @@ class FastBotTest(unittest.TestCase):
         step(s, bars[:12])
         self.assertEqual(s["qty"], 0)
         self.assertIn("closes early", daily_signal(bars[:12], s))
+
+    def trade(self, close, *hours):
+        """The day's trade after a breakout at 09:00, with other prices from 10:00 on."""
+        bars = self.day(close)
+        for h, prices in enumerate(hours, 10):
+            bars[h] = Bar(bars[h].time, *prices)
+        s = new_account(bars[0].time)
+        step(s, bars)
+        self.assertEqual((s["qty"], s["stop"], len(s["trades"])), (0, None, 1))
+        return s["trades"][0]
+
+    def test_sl_and_tp(self):
+        t = self.trade(102, (102, 102, 101, 102), (102, 102, 99, 100))
+        self.assertEqual((t["reason"], t["exit_time"] // HOUR % 24), ("SL", 12))
+        self.assertAlmostEqual(t["stop"], 102.0204 * 0.98)
+        self.assertAlmostEqual(t["pnl"] / START_CASH, -0.0202, delta=0.0002)
+        t = self.trade(102, (102, 107, 101, 106))  # in the very first hour
+        self.assertEqual((t["reason"], t["exit_time"] // HOUR % 24), ("TP", 11))
+        self.assertAlmostEqual(t["pnl"] / START_CASH, 0.0398, delta=0.0002)
+        self.assertEqual(self.trade(98, (98, 98, 94, 95))["reason"], "TP")
+        self.assertEqual(self.trade(98, (98, 100, 97, 99))["reason"], "SL")
+        self.assertEqual(self.trade(102, (102, 107, 99, 106))["reason"], "SL")  # both: assume the worse
+        self.assertAlmostEqual(self.trade(102, (102, 102, 101, 101), (95, 96, 94, 95))["exit"], 95 * 0.9998)
+        quiet = [(102, 102.5, 101.5, 102)] * 14
+        t = self.trade(102, *quiet)
+        self.assertEqual((t["reason"], t["exit_time"] // HOUR % 24), ("time", 20))
 
     def test_short_profits_when_price_falls(self):
         s = new_account(0)

@@ -8,7 +8,7 @@ import time
 
 from bot import DAY_MS, ROOT, save_state
 from compare_fast import HOUR, futures_bars
-from fast_bot import START_CASH, add_trade, equity, signal_plan
+from fast_bot import SL, TP, START_CASH, add_trade, equity, signal_plan
 from report import account
 
 OUT = ROOT / "docs" / "data.json"
@@ -82,9 +82,11 @@ def build(fast, slow, bars, old, now, ok):
         accounts.append({"key": key, "name": name, "about": about, "start": start,
                          "equity": round(value, 2), "position": position,
                          "trades": [{k: t[k] for k in ("side", "entry_time", "exit_time", "entry",
-                                                       "exit", "pnl", "path")} for t in trades]})
+                                                       "exit", "pnl", "path")}
+                                    | {k: t[k] for k in ("qty", "stop", "tp", "reason") if t.get(k)}
+                                    for t in trades]})
     history = old.get("equity", []) + [[now] + [a["equity"] for a in accounts]]
-    return {"checked": now, "ok": ok, "price": price,
+    return {"checked": now, "ok": ok, "price": price, "sl": SL, "tp": TP,
             "signal": signal_plan(bars, fast) if bars
             else add_trade(old["signal"], fast) if old.get("signal") else None,
             "bars": ([[b.time, b.close, b.high, b.low, b.open] for b in bars[-HOURS_SHOWN:]]

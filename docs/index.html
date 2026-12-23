@@ -52,6 +52,9 @@ a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :is(a, button, summary, input, svg):focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 3px; }
 :is(summary, input, .chart svg):focus-visible { border-radius: 8px; }
+:is(a, button, summary, input, .chart svg) { scroll-margin-block: 90px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 11; padding: 12px 18px; border-radius: 10px; background: var(--brand); color: var(--on); } .skip:focus { top: 12px; }
 .wrap { max-width: 1248px; margin: 0 auto; padding: 0 var(--gap); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: clamp(20px, 2.2vw, 30px); min-width: 0; }
 .over { color: var(--brand-ink); font-size: 1rem; font-weight: 500; margin-bottom: 12px; }
@@ -98,6 +101,8 @@ header { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset
 #headline { font-size: clamp(2.75rem, 6.6vw, 5.25rem); font-weight: 300; letter-spacing: -.025em; line-height: 1.05; margin: 26px 0 22px; }
 #headline span { color: var(--brand-ink); }
 #detail { max-width: 540px; margin: 0 auto; font-size: clamp(1.0625rem, 1rem + .4vw, 1.24rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
+#orders { max-width: 640px; margin: 30px auto 0; text-align: left; } #orders:empty { display: none; } #orders .ticket { margin: 0; } #orders .ticket + .ticket { border-top: 0; }
+.ticket.three { grid-template-columns: 1.25fr 1fr 1fr; }
 .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
 
 /* The gold chart */
@@ -165,7 +170,7 @@ th.n, td.n { text-align: right; } th:last-child, td:last-child { padding-right: 
 .player input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--brand); }
 .ticket { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 24px; border: 1px solid var(--line); border-width: 1px 0; }
 .ticket div { padding: 16px 20px; } .ticket div:first-child { padding-left: 0; } .ticket div + div { border-left: 1px solid var(--line); }
-.ticket dt { color: var(--muted); font-size: .9rem; } .ticket dd { color: var(--ink); font: 400 1.5rem/1.3 var(--display); }
+.ticket dt { color: var(--muted); font-size: .9rem; } .ticket dd { overflow-wrap: anywhere; color: var(--ink); font: 400 1.5rem/1.3 var(--display); }
 .ticket .none { color: var(--muted); } .rule { margin: -12px 0 24px; color: var(--muted); font-size: .9375rem; }
 .stages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
 .stages div { padding: 6px 0; }
@@ -251,7 +256,7 @@ footer > p { margin-top: 14px; }
   .go .btn { flex: 1 1 100%; }
   .steps { grid-template-columns: 1fr; gap: 30px; } .steps li { padding: 0; } .steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; } .steps .tile { grid-row: 1 / 4; margin: 0; } .steps li + li::before { display: none; } .steps li:not(:last-child)::after { content: ""; position: absolute; left: 24px; top: 48px; bottom: -30px; width: 1px; background: var(--gold); opacity: .6; }
   .plans { grid-template-columns: 1fr; }
-  .stages, .ticket { grid-template-columns: 1fr 1fr; } .ticket div:nth-child(odd) { border-left: 0; padding-left: 0; } .ticket div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .stages, .ticket { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ticket.three { grid-template-columns: 1.2fr 1fr 1fr; } .ticket div:nth-child(odd) { border-left: 0; padding-left: 0; } .ticket div:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .ticket dd { font-size: 1.3rem; } .tip { white-space: normal; max-width: 100%; } th, td { padding-right: 10px; } th:last-child, td:last-child { padding-right: 0; }
   footer .logo { flex: 1; } footer .theme { margin: 0 -10px 0 0; } footer div > span { order: 1; flex-basis: 100%; }
   .player { max-width: none; flex-basis: 100%; }
@@ -259,9 +264,18 @@ footer > p { margin-top: 14px; }
 }
 @media (max-width: 350px) { .ticket div { padding-inline: 12px 0; } .ticket div:nth-child(odd) { padding-left: 0; } .trade > summary > span:first-child { white-space: nowrap; } .trade > summary b span { display: none; } .bar, .bar .logo { gap: 7px; } .bar .tag { padding: 2px 7px; font-size: .75rem; } }
 @media (max-height: 520px) { header { position: static; } .hero { padding-top: 26px; } #headline { font-size: 3rem; margin: 14px 0; } }
+@media (max-width: 620px) {
+  .ticket.three dd { font-size: 1.2rem; } .ticket.three div { padding: 12px 0 12px 12px; } .ticket.three div:first-child { padding-left: 0; } .ticket.three div:nth-child(3) { border-top: 0; border-left: 1px solid var(--line); }
+}
+@media (forced-colors: active) {
+  .key, .meter, .meter i, .chart svg { forced-color-adjust: none; } .chart svg { background: var(--surface); }
+  .seg button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .trade > summary::after, .faq summary::after { content: "+"; background: none; display: grid; place-items: center; }
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9c"/><stop offset=".5" stop-color="#d8ae55"/><stop offset="1" stop-color="#b08230"/></linearGradient>
   <symbol id="i-logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#14203a"/><path d="M31.37 11.64A14 14 0 1 0 35.52 33M10.94 26H21.04L38.75 16.58" fill="none" stroke="url(#gold)" stroke-width="3.8"/></symbol>
@@ -287,11 +301,14 @@ footer > p { margin-top: 14px; }
   </div>
 </header>
 <div class="wrap">
+  <main id="main">
   <section class="hero" id="today">
-    <p id="status"><span id="day" hidden></span><span id="checked" role="status">Loading…</span></p>
+    <p id="status"><span id="day" hidden></span><span id="checked">Loading…</span></p>
+    <span id="alert" class="sr" role="status"></span>
     <div class="ready" hidden>
       <h2 id="headline" class="rise"></h2>
       <p id="detail" class="rise" style="--d:.08s"></p>
+      <div id="orders" class="rise" style="--d:.12s"></div>
       <div class="go rise" style="--d:.16s"><a class="btn main" href="#position"><span id="see"></span><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a><a class="btn" href="#history">Trade history</a></div>
       <div class="stage rise" style="--d:.3s">
         <div class="card pane">
@@ -302,15 +319,15 @@ footer > p { margin-top: 14px; }
       <dl class="card facts-row rise" id="facts"></dl>
     </div>
   </section>
-  <main class="ready" hidden>
+  <div class="ready" hidden>
     <section class="part split" id="how">
       <div class="rise"><p class="over">How the fast bot decides</p><h2>From the levels. <span>To a finished trade.</span></h2>
-        <p class="lead">It marks two price levels, waits for gold to move past one, and always closes at a set time. One trade a day at most.</p>
+        <p class="lead">It marks two price levels, waits for gold to move past one, with an SL and a TP on every trade. One trade a day at most.</p>
         <a class="link" href="#position">See positions<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a></div>
-      <ol class="steps">
+      <ol class="steps" role="list">
         <li class="rise"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-candles"/></svg></span><small id="t-levels"></small><h3>Mark the levels</h3><p>The highest and lowest price in these hours. They stay fixed for the day.</p></li>
         <li class="rise" style="--d:.1s"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg></span><small id="t-break"></small><h3>Wait for a break</h3><p>An hour closes above: buy. Below: sell.</p></li>
-        <li class="rise" style="--d:.2s"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><small id="t-close"></small><h3>Close the trade</h3><p>Winning or losing, it gets out.</p></li>
+        <li class="rise" style="--d:.2s"><span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span><small id="t-close"></small><h3>Close the trade</h3><p>At the SL, the TP or this time, whichever comes first.</p></li>
       </ol>
     </section>
     <section class="part" id="position">
@@ -326,7 +343,7 @@ footer > p { margin-top: 14px; }
         <a class="btn main slim" href="#position">See positions</a></div>
     </section>
     <section class="part" id="history">
-      <div class="head rise"><div><h2>Every trade. <span>Win or lose.</span></h2></div><div class="seg" id="filter" role="group" aria-label="Show"></div></div>
+      <div class="head rise"><div><h2>Every trade. <span>Win or lose.</span></h2></div><div class="seg" id="filter" role="group" aria-label="Filter trades"></div></div>
       <div class="card rise" id="trades"></div>
     </section>
     <section class="part" id="accounts">
@@ -337,7 +354,7 @@ footer > p { margin-top: 14px; }
     <section class="part split top" id="check">
       <div class="rise"><p class="over">Your weekly check</p><h2>Know what <span>to look at.</span></h2><p class="lead">The bots run by themselves. A quick look once a week is enough.</p>
         <a class="btn main slim" style="margin-top:24px" href="#today">Go to today<svg class="icon" aria-hidden="true"><use href="#i-line"/></svg></a></div>
-      <ol class="list">
+      <ol class="list" role="list">
         <li class="rise"><h3>Is it still checking?</h3><p>The time of the last check is at the top of the page. It should be a few hours old at most.</p></li>
         <li class="rise"><h3>What is it holding?</h3><p>Position shows the open trade and lets you replay it hour by hour.</p></li>
         <li class="rise"><h3>How did the last trades end?</h3><p>History keeps every closed trade, with its best and worst moments.</p></li>
@@ -348,17 +365,18 @@ footer > p { margin-top: 14px; }
       <div class="rise"><p class="over">Questions</p><h2>Good to know. <span>This is only a test.</span></h2></div>
       <div class="card faq rise">
         <details><summary>Is this real money?</summary><p>No. Both accounts are practice accounts. The bots cannot place real orders.</p></details>
-        <details><summary>Does it make money?</summary><p>That is not proven. In tests on past prices, the fast bot lost about 5% in total from 2020 to 2026 (using PAXG, a gold-backed crypto token), and the slow bot earned far less than simply holding gold.</p></details>
-        <details><summary>Can one trade lose a lot?</summary><p>Yes. The fast bot has no stop loss. It only gets out at its set closing time.</p></details>
+        <details><summary>Does it make money?</summary><p>That is not proven. In tests on past prices, the fast bot lost about 3% in total from 2020 to 2026 (using PAXG, a gold-backed crypto token), and the slow bot earned far less than simply holding gold.</p></details>
+        <details><summary>Can one trade lose a lot?</summary><p>Yes. The fast bot has a stop loss 2% from its entry, about $200 of its $10,000. A sudden price jump can go past it and cost more.</p></details>
         <details><summary>Does my PC need to be on?</summary><p>No. The bots run in the cloud. They check about once an hour, sometimes later, and catch up on the hours they missed.</p></details>
         <details><summary>Is this my broker's price?</summary><p>No. These are gold futures prices, about 10 minutes late. They differ from a broker's XAUUSD price.</p></details>
         <details><summary>What do the profits include?</summary><p>Estimated trading costs and overnight fees. All times are in your local time.</p></details>
       </div>
     </section>
+  </div>
   </main>
   <footer>
     <div><p class="logo"><svg aria-hidden="true"><use href="#i-logo"/></svg>Evodia</p><span>From the Greek <i lang="grc">εὐοδία</i> (euodia): a good road, and so success.</span><button class="theme" type="button" aria-label="Dark mode"><svg class="icon moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="icon sun" aria-hidden="true"><use href="#i-sun"/></svg></button></div>
-    <p>This is a test with fake money. Neither bot is proven to make money, and the fast bot has no stop loss. Prices are gold futures, about 10 minutes late.</p>
+    <p>This is a test with fake money. Neither bot is proven to make money. Prices are gold futures, about 10 minutes late.</p>
   </footer>
 </div>
 <nav class="tabs jump" aria-label="Quick buttons">
@@ -400,10 +418,14 @@ function table(head, rows) {
     const v = c !== null && typeof c === "object" ? c : { text: c };
     return el(tag, { class: [v.n && "n", v.tone].filter(Boolean).join(" ") }, String(v.text));
   };
-  return el("div", { class: "scroll" }, el("table", {},
+  return el("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": "Table" }, el("table", {},
     el("thead", {}, el("tr", {}, ...head.map(h => cell("th", h)))),
     el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map(c => cell("td", c)))))));
 }
+
+/* One order as a row: entry, SL, TP and the way out. */
+const order = (cells, look = "") => el("dl", { class: `ticket ${look}` }, ...cells.map(([k, v]) =>
+  el("div", {}, el("dt", {}, k), el("dd", v === "Not set" ? { class: "none" } : {}, v))));
 
 /* The levels only tell you to buy or sell while the signal is still waiting. */
 const levelNames = s => s.kind === "plan" && !stale() ? ["Buy above", "Sell below"] : ["Upper level", "Lower level"];
@@ -426,20 +448,23 @@ function showSignal(s) {
     detail = `They are ready after ${at(7)}.`;
   } else if (s.kind === "plan") {
     head = ["Waiting for", "a breakout."];
-    detail = `Buy if an hour closes above ${num(s.high)}, sell if one closes below ${num(s.low)}. ` +
-      `Whichever comes first, before ${at(15)}. Otherwise there is no trade today.`;
+    detail = `The bot trades if an hour closes past one of these prices before ${at(15)}. Whichever comes first.`;
   } else if (s.kind === "trade") {
     head = s.over ? ["Today's trade", "is closed."] : [`${sideWord(s.side)} gold`, `at ${num(s.price)}`];
-    detail = `${s.over ? sideWord(s.side) + " at " + num(s.price) + ", triggered" : "Triggered"} at ${time(s.time)}. ` + (s.over ? `The trade closed at ${at(20)}.` : Date.now() >= s.day + 20 * HOUR ? `The trade was due to close at ${at(20)}.` : `The trade closes at ${at(20)}${night}.`);
+    detail = `${s.over ? sideWord(s.side) + " at " + num(s.price) + ", triggered" : "Triggered"} at ${time(s.time)}. ` + (s.over ? `The trade closed at ${time(s.exit_time || s.day + 20 * HOUR)}.` : Date.now() >= s.day + 20 * HOUR ? `The trade was due to close at ${at(20)}.` : `The trade closes by ${at(20)}${night}.`);
   } else {
     head = ["No trade", "today."];
     detail = s.high !== null ? `No hour closed above or below the levels by ${at(15)}.`
       : new Date(s.day).getUTCDay() === 0 ? `The market has just opened for the new week. New levels are ready after ${at(31)}.`
       : "The gold market is closed today or closes early.";
   }
+  const held = data.accounts.find(a => a.key === "fast")?.position, live = !shut(s) && !stale(), sl = data.sl || .02, tp = data.tp || .04;
+  $("orders").replaceChildren(...(live && s.kind === "plan" ? [["Buy above", s.high, 1], ["Sell below", s.low, -1]].map(([name, p, way]) =>
+      order([[name, num(p)], ["SL", num(p * (1 - way * sl))], ["TP", num(p * (1 + way * tp))]], "three"))
+    : live && s.kind === "trade" && held ? [order([["Entry", num(held.entry)], ["SL", held.stop ? num(held.stop) : "Not set"], ["TP", held.tp ? num(held.tp) : "Not set"], ["Closes by", at(20)]])] : []));
   $("headline").replaceChildren(head[0] + " ", el("span", {}, head[1]));
   $("day").hidden = false;
-  $("t-levels").textContent = `${at(0)} to ${at(7)}`; $("t-break").textContent = `Until ${at(15)}`; $("t-close").textContent = at(20);
+  $("t-levels").textContent = `${at(0)} to ${at(7)}`; $("t-break").textContent = `Until ${at(15)}`; $("t-close").textContent = `By ${at(20)}`;
   $("detail").textContent = detail;
   $("now").textContent = num(data.price);
 }
@@ -453,6 +478,7 @@ function retire(box) {
 }
 const openTables = new Set();  // so an update does not close a table someone is reading
 function lineChart(box, { points, series, guides = [], height, label, start = null, skipClosed = false, note = null, ranges = null }) {
+  const had = box.contains(document.activeElement) ? document.activeElement.tagName.toLowerCase() : "";  // keep the keyboard where it was
   box.replaceChildren();
   const W = Math.max(280, box.clientWidth), H = height, L = ranges ? 8 : 4, R = 62, T = 14, B = 26;
   const values = points.flatMap(p => p.slice(1)).concat(guides.map(g => g.value), ranges ? ranges.flat().filter(v => v !== undefined) : []);
@@ -463,7 +489,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   const place = new Map(points.map((p, i) => [p[0], i]));  // equal steps, so closed hours take no room
   const x = t => L + (W - L - R - (ranges ? 10 : 0)) * (skipClosed ? place.get(t) / (points.length - 1 || 1) : (t - t0) / (t1 - t0 || 1));
   const y = v => T + (H - T - B) * (hi - v) / (hi - lo);
-  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", tabindex: 0, "aria-label": label });
+  const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "slider", tabindex: 0, "aria-label": label, "aria-valuemin": 0, "aria-valuemax": points.length - 1 });
 
   const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 5, 10].map(k => k * mag).find(k => k >= raw);
@@ -508,13 +534,19 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   const tip = el("div", { class: "tip", hidden: "" });
   root.append(cross);
   let index = points.length - 1;
+  const say = i => {
+    const p = points[i];
+    root.setAttribute("aria-valuenow", i);
+    root.setAttribute("aria-valuetext", series.map((s, k) => `${s.name} ${s.format(p[k + 1])}`).join(", ") + `, ${date(p[0])}, ${time(p[0])}` + (note ? `, ${note(i)}` : ""));
+  };
+  say(index);
   const show = i => {
     index = Math.max(0, Math.min(points.length - 1, i));
     const p = points[index], px = x(p[0]);
     cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
     tip.replaceChildren(...series.map((s, k) => el("div", {}, el("span", { class: "key", style: `background:${s.color}` }),
       el("b", {}, s.format(p[k + 1])), s.name)), el("div", { class: "muted" }, `${date(p[0])}, ${time(p[0])}` + (note ? ` · ${note(index)}` : "")));
-    tip.hidden = false;
+    tip.hidden = false; say(index);
     const scale = root.clientWidth / W, w = tip.offsetWidth;
     tip.style.left = Math.max(0, Math.min(box.clientWidth - w, px * scale + (px * scale > box.clientWidth / 2 ? -w - 12 : 12))) + "px";
   };
@@ -534,10 +566,10 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   root.addEventListener("focus", () => { try { if (root.matches(":focus-visible")) show(points.length - 1); } catch {} });
   root.addEventListener("blur", hide);
   root.addEventListener("keydown", e => {
-    const move = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    const move = { ArrowLeft: -1, ArrowRight: 1, Home: -points.length, End: points.length }[e.key];
     if (move) { e.preventDefault(); show(index + move); }
   });
-  const more = el("details", {}, el("summary", {}, "Show as a table"));
+  const more = el("details", {}, el("summary", {}, "Show as a table", el("span", { class: "sr" }, `: ${label}`)));
   const id = `${label} ${points[0][0]}`;
   more.addEventListener("toggle", () => {
     openTables[more.open ? "add" : "delete"](box.id || id);
@@ -547,6 +579,7 @@ function lineChart(box, { points, series, guides = [], height, label, start = nu
   });
   if (openTables.has(box.id || id)) more.open = true;
   box.append(root, tip, more);
+  if (had) (had === "summary" ? more.firstChild : root).focus({ preventScroll: true });
   return i => lines.forEach(({ line, dot, k }) => {  // show the line only up to point i
     line.setAttribute("d", points.slice(0, i + 1).map((p, j) => `${j ? "L" : "M"}${x(p[0]).toFixed(1)} ${y(p[k + 1]).toFixed(1)}`).join(""));
     dot.setAttribute("cx", x(points[i][0])); dot.setAttribute("cy", y(points[i][k + 1]));
@@ -560,7 +593,8 @@ function showAccounts(accounts) {
     const facts = el("dl", { class: "facts" });
     const fact = (k, v) => facts.append(el("div", {}, el("dt", {}, k), el("dd", {}, v)));
     fact("Position", p ? `${p.side === "long" ? "Bought" : "Sold"} at ${num(p.entry)}` : "None");
-    if (p && p.stop) fact("Stop", num(p.stop));
+    if (p && p.stop) fact("SL", num(p.stop));
+    if (p && p.tp) fact("TP", num(p.tp));
     fact("Closed trades", n ? `${n} (${won} won, ${lost} lost${n - won - lost ? `, ${n - won - lost} even` : ""})` : "None yet");
     const card = el("div", { class: `card plan${fast ? " pro" : ""}` },
       el("div", { class: "row" }, el("h3", {}, a.name), el("span", { class: "pill" }, fast ? "Day trades" : "Long trends")),
@@ -593,13 +627,11 @@ const tone = v => v > 0 ? "good" : v < 0 ? "bad" : "muted";
 
 const spots = new Map(), playing = new Set();  // so an update does not disturb a replay
 /* The whole trade: entry, best and worst moments, the end, and a profit chart. */
-function tradeStory(t, closed, fast) {
-  /* The order itself: entry, SL, TP and the way out. */
+function tradeStory(t, closed, fast, bot) {
   const ends = Math.floor(t.entry_time / DAY) * DAY + 20 * HOUR, size = t.qty ? ` Size: ${num(t.qty)} ounces (${num(t.qty / 100)} lots).` : "";
-  const ticket = el("dl", { class: "ticket" }, ...[["Entry", num(t.entry)], ["Stop loss (SL)", t.stop ? num(t.stop) : fast ? "Not set" : "Moves up only"], ["Take profit (TP)", "Not set"],
-    closed ? ["Exit", num(t.exit)] : fast ? ["Closes at", time(ends)] : ["Closes", "When the trend ends"]]
-    .map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", v === "Not set" ? { class: "none" } : {}, v))));
-  const rule = el("p", { class: "rule" }, (fast ? `This bot uses no SL or TP. It ${closed ? "got" : "gets"} out at a set time, winning or losing.`
+  const ticket = order([["Entry", num(t.entry)], ["Stop loss (SL)", t.stop ? num(t.stop) : fast ? "Not set" : "Moves up only"], ["Take profit (TP)", t.tp ? num(t.tp) : "Not set"],
+    closed ? ["Exit", num(t.exit)] : fast ? ["Closes by", time(ends)] : ["Closes", "When the trend ends"]]);
+  const rule = el("p", { class: "rule" }, (fast ? !t.stop ? "This trade had no SL or TP. It closed at a set time." : !closed ? "It closes at the SL, the TP or the set time, whichever comes first." : { SL: "It hit the stop loss.", TP: "It hit the take profit." }[t.reason] || "It closed at the set time, before reaching the SL or TP."
     : "This bot has no TP. Its SL moves up as gold rises.") + size);
   const key = `${closed} ${t.side} ${t.entry_time} ${t.entry}`;
   const box = el("div", { class: "chart" }), path = t.path, last = path.at(-1);
@@ -614,7 +646,7 @@ function tradeStory(t, closed, fast) {
   stage(closed ? "End" : "Now", closed ? `Closed at ${num(t.exit)}` : `Gold at ${num(last[1])}`, when(last));
   const number = el("p", { class: "money" }), moment = el("p", { class: "muted" });
   const play = el("button", { class: "btn main slim", type: "button" }, "Replay trade");
-  const slide = el("input", { type: "range", min: 0, max: path.length - 1, step: 1, "aria-label": "Move through the trade, hour by hour" });
+  const slide = el("input", { type: "range", min: 0, max: path.length - 1, step: 1, "aria-label": `${bot}: move through the trade, hour by hour` });
   const player = el("div", { class: "player" }, play, slide);
   player.hidden = path.length < 2;
   let reveal = () => {}, timer = 0;
@@ -643,8 +675,8 @@ function tradeStory(t, closed, fast) {
     if (path.length < 2) box.replaceChildren(el("p", { class: "muted" }, "The chart starts after the next hourly check."));
     else reveal = lineChart(box, { points: path.map(p => [p[0], p[1]]), height: innerWidth < 720 ? 240 : 320, skipClosed: true,
       series: [{ name: "Gold", color: "var(--brand)", format: num }],
-      guides: [{ value: t.entry, label: "Entry" }, ...(t.stop ? [{ value: t.stop, label: "SL" }] : [])], note: i => signed(path[i][2]),
-      label: "Gold price for each hour of this trade, with the entry price" });
+      guides: [{ value: t.entry, label: "Entry" }, ...(t.stop ? [{ value: t.stop, label: "SL" }] : []), ...(t.tp ? [{ value: t.tp, label: "TP" }] : [])].sort((a, b) => b.value - a.value), note: i => signed(path[i][2]),
+      label: `${bot}: gold price for each hour of this trade, with the entry, SL and TP` });
     show(Math.min(spots.get(key) ?? path.length - 1, path.length - 1));
     if (playing.has(key)) play.click();
   };
@@ -653,11 +685,11 @@ function tradeStory(t, closed, fast) {
 
 function showLive(accounts) {
   const held = accounts.filter(a => a.position), stories = [];
-  const controls = () => [...$("live").querySelectorAll("button, input")], spot = controls().indexOf(document.activeElement);
+  const controls = () => [...$("live").querySelectorAll("button, input, summary, .chart svg")], spot = controls().indexOf(document.activeElement);
   $("live-title").replaceChildren(held.length ? "Open position. " : "No open position. ", el("span", {}, held.length ? "From the start to now." : "The bots are waiting."));
   $("live-lead").textContent = held.length ? !held.some(a => a.position.path.length > 1) ? "The replay starts after the next hourly check." : "Press replay to watch the trade hour by hour, or drag the slider." : "When a bot buys or sells, the trade shows here until it closes.";
   $("live").replaceChildren(...held.map(a => {
-    const story = tradeStory(a.position, false, a.key === "fast");
+    const story = tradeStory(a.position, false, a.key === "fast", a.name);
     stories.push(story);
     const long = a.position.side === "long", tile = el("span", { class: "tile" });
     tile.append(icon("line"));
@@ -685,12 +717,12 @@ function showTrades(accounts) {
   $("trades").replaceChildren(...all.map(t => {
     const body = el("div", { class: "body" });
     const item = el("details", { class: "trade" }, el("summary", {}, el("span", {}, `${date(t.exit_time)} · ${sideWord(t.side)}`),
-      el("span", { class: "muted bot" }, ...[t.bot, `Entry ${num(t.entry)}`, `SL ${t.bot === "Fast bot" ? "not set" : "moves up only"}`, "TP not set", `Exit ${num(t.exit)}`].map(x => el("span", {}, x))), el("b", { class: tone(t.pnl) }, el("span", {}, t.pnl > 0 ? "Won" : t.pnl < 0 ? "Lost" : "Even"), signed(t.pnl))), body);
+      el("span", { class: "muted bot" }, ...[t.bot, `Entry ${num(t.entry)}`, `SL ${t.stop ? num(t.stop) : t.bot === "Fast bot" ? "not set" : "moves up only"}`, `TP ${t.tp ? num(t.tp) : "not set"}`, `Exit ${num(t.exit)}`].map(x => el("span", {}, x))), el("b", { class: tone(t.pnl) }, el("span", {}, t.pnl > 0 ? "Won" : t.pnl < 0 ? "Lost" : "Even"), signed(t.pnl))), body);
     item.dataset.id = t.id;
     item.addEventListener("toggle", () => {
       opened[item.open ? "add" : "delete"](t.id);
       if (item.open && !body.childElementCount) {
-        const story = tradeStory(t, true, t.bot === "Fast bot");
+        const story = tradeStory(t, true, t.bot === "Fast bot", t.bot);
         body.append(...story.parts);
         story.draw();
       }
@@ -707,6 +739,8 @@ function showChecked() {
   if (stale() !== wasStale) return render();  // a page left open must not keep showing old levels
   const minutes = Math.max(0, Math.round((Date.now() - data.checked) / 60000)), late = minutes > 240;
   const ago = minutes < 1 ? "just now" : minutes < 90 ? `${minutes} min ago` : `${Math.round(minutes / 60)} hours ago`;
+  const news = offline && minutes > 90 ? "Could not get new results." : late ? "No new check for a while." : "";
+  if ($("alert").textContent !== news) $("alert").textContent = news;
   $("checked").className = late || !data.ok ? "late" : "";
   $("checked").textContent = offline && minutes > 90 ? `Could not get new results. Check your internet. Last update: ${ago}`
     : late ? `No new check for a while. Last check: ${ago}`
@@ -748,7 +782,7 @@ function phone(box, name) {
     Signal: () => [blue(shut(s) || stale() ? "Last signal" : "Today's signal", s.kind === "trade" ? sideWord(s.side) + (s.over ? " (closed)" : "") : s.kind === "plan" ? "Waiting" : s.kind === "wait" ? "Not ready" : "No trade", s.kind === "trade" ? `At ${num(s.price)}, ${time(s.time)}` : "Fast bot"),
       el("div", { class: "mini" }, cell(levelNames(s)[0], level(s.high), "wide"), cell(levelNames(s)[1], level(s.low), "wide"), cell("Gold at last check", num(data.price), "wide"))],
     Position: () => p ? [blue(profitWord(v), signed(v), `${p.side === "long" ? "Bought" : "Sold"} ${date(p.entry_time)}, ${time(p.entry_time)}`), el("div", { class: "mini" }, cell("Entry", num(p.entry), "wide"),
-      cell("SL", p.stop ? num(p.stop) : "Not set"), cell("TP", "Not set"), cell("Gold at last check", num(data.price), "wide"))]
+      cell("SL", p.stop ? num(p.stop) : "Not set"), cell("TP", p.tp ? num(p.tp) : "Not set"), cell("Gold at last check", num(data.price), "wide"))]
       : [blue("Position", "None", "The fast bot is waiting"), el("div", { class: "mini" }, cell("Gold at last check", num(data.price), "wide"))],
     History: () => [blue("Closed trades", String(trades.length), trades.length ? `${won} won, total ${signed(closed)}` : "The first one is still to come"),
       el("div", { class: "mini" }, ...trades.slice(-3).reverse().map(t => cell(`${date(t.exit_time)} · ${sideWord(t.side)}`, signed(t.pnl), `wide ${tone(t.pnl)}`)))],

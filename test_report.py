@@ -3,7 +3,7 @@ import unittest
 
 from bot import Account
 from fast_bot import new_account
-from report import account, journal, new_alerts
+from report import account, journal, new_alerts, signal_text
 
 HOUR = 3_600_000
 
@@ -22,12 +22,12 @@ class ReportTest(unittest.TestCase):
 
     def test_open_then_close_alerts_once_each(self):
         t = trade(1, 25.0, "short")
-        position = {**t, "stop": None}
+        position = {**t, "stop": 3672.0, "tp": 3456.0}
         self.assertEqual(self.alerts([]), [])
         first = self.alerts([], position)
         self.assertEqual(len(first), 1)
+        self.assertIn("**SL:** 3,672.00\n- **TP:** 3,456.00", first[0])
         self.assertIn("SELL** at 3,600.00", first[0])
-        self.assertIn("No SL or TP", first[0])
         self.assertEqual(self.alerts([], position), [])
         second = self.alerts([t])
         self.assertEqual(len(second), 1)
@@ -49,13 +49,18 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(account({"accounts": {"GC=F": slow}}), ([], None))
         slow = copy.deepcopy(slow)
         slow.update(qty=1.0, entry_price=3600.0, entry_time=HOUR, stop=3500.0)
-        self.assertIn("Stop at 3,500.00", self.alerts(*account({"accounts": {"GC=F": slow}}))[0])
+        self.assertIn("**SL:** 3,500.00\n- **TP:** none", self.alerts(*account({"accounts": {"GC=F": slow}}))[0])
+
+    def test_signal(self):
+        text = signal_text({"high": 3600.0, "low": 3500.0})
+        self.assertIn("above **3,600.00**: SL about 3,528.00, TP about 3,744.00", text)
+        self.assertIn("below **3,500.00**: SL about 3,570.00, TP about 3,360.00", text)
 
     def test_journal(self):
         text = journal({"Fast bot": ([trade(1, 25.0), trade(2, -10.0, "short")], None),
                         "Slow bot": ([], None)})
         self.assertIn("Only 2 trades: too few to judge", text)
-        self.assertIn("| BUY | 3,600.00 | 3,610.00 | +25.00 |", text)
+        self.assertIn("| BUY | 3,600.00 | none | none | 3,610.00 | +25.00 |", text)
         self.assertIn("No closed trades yet.", text)
 
 
