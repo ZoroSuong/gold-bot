@@ -4,8 +4,8 @@
   "entry": 3591.0816888183595,
   "entry_time": 1798034400000,
   "before": 9974.8998844426,
-  "opened": 1798066800000,
-  "price": 3639.5,
+  "opened": 1798074000000,
+  "price": 3628.199951171875,
   "trades": [
     {
       "side": "short",
@@ -29,7 +29,7 @@
       "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-23: SELL at about 3,591.08, triggered at 14:00 UTC (21:00 your time). SL 3,662.90, TP 3,447.44. Closed at 20:00 UTC (03:00 your time).",
+  "signal": "Signal for 2026-12-24: NO TRADE. The market is closed or closes early.",
   "stop": null,
   "tp": null
 }
