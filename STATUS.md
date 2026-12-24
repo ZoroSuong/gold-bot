@@ -1,6 +1,6 @@
 # Gold paper bots (fake money)
 
-Last checked 2026-12-24 09:59 UTC
+Last checked 2026-12-24 10:23 UTC
 
 ```
 FAST BOT (practice signal, not proven to make money)
@@ -9,5 +9,5 @@ Fast paper account $9,874.78 (-1.25%), gold at 3,657.50, no position, 2 closed t
 
 SLOW BOT
 Paper account $10,000.00 (+0.00%)
-  GC=F at 3,668.40: no position, 0 closed trades
+  GC=F at 3,667.50: no position, 0 closed trades
 ```
