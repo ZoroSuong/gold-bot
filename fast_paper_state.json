@@ -4,8 +4,8 @@
   "entry": 3591.0816888183595,
   "entry_time": 1798034400000,
   "before": 9974.8998844426,
-  "opened": 1798135200000,
-  "price": 3646.699951171875,
+  "opened": 1798412400000,
+  "price": 3637.699951171875,
   "trades": [
     {
       "side": "short",
@@ -29,7 +29,7 @@
       "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-24: NO TRADE. The market is closed or closes early.",
+  "signal": "Signal for 2026-12-27: NO TRADE. The market is closed or closes early.",
   "stop": null,
   "tp": null
 }
