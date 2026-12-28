@@ -4,8 +4,8 @@
   "entry": 3591.0816888183595,
   "entry_time": 1798034400000,
   "before": 9974.8998844426,
-  "opened": 1798466400000,
-  "price": 3596.300048828125,
+  "opened": 1798470000000,
+  "price": 3606.0,
   "trades": [
     {
       "side": "short",
@@ -29,7 +29,7 @@
       "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-28: BUY if an hour closes above 3,657.20, SELL if one closes below 3,597.50. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade.",
+  "signal": "Signal for 2026-12-28: NO TRADE. Price stayed between 3,597.50 and 3,657.20.",
   "stop": null,
   "tp": null
 }
