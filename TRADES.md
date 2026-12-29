@@ -2,6 +2,13 @@
 
 ## Fast bot
 
+**Fast bot opened a position: SELL** at 3,606.28, Tue 29 Dec 2026, 18:00 your time (fake money).
+
+- **Entry:** 3,606.28
+- **SL:** 3,678.40
+- **TP:** 3,462.03
+- **Closes:** 03:00 your time if neither is hit
+
 - **Live:** 0 won, 2 lost (0% won), $0.00 won per $1 lost, total -125.22
 - **Backtest:** 49-50% won, $0.99-1.16 won per $1 lost
 - **Sells:** 0 won, 2 lost (0% won), $0.00 won per $1 lost
