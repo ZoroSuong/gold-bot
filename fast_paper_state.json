@@ -4,8 +4,8 @@
   "entry": 3591.0816888183595,
   "entry_time": 1798034400000,
   "before": 9974.8998844426,
-  "opened": 1798498800000,
-  "price": 3621.10009765625,
+  "opened": 1798506000000,
+  "price": 3618.300048828125,
   "trades": [
     {
       "side": "short",
@@ -29,7 +29,7 @@
       "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-28: NO TRADE. Price stayed between 3,597.50 and 3,657.20.",
+  "signal": "Signal for 2026-12-29: WAIT. Today's levels are ready after 07:00 UTC (14:00 your time).",
   "stop": null,
   "tp": null
 }
