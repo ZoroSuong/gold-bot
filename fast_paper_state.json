@@ -4,8 +4,8 @@
   "entry": 3606.2786,
   "entry_time": 1798542000000,
   "before": 9874.782351520424,
-  "opened": 1798585200000,
-  "price": 3553.5,
+  "opened": 1798592400000,
+  "price": 3547.300048828125,
   "trades": [
     {
       "side": "short",
@@ -41,7 +41,7 @@
       "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-29: SELL at about 3,606.28, triggered at 11:00 UTC (18:00 your time). SL 3,678.40, TP 3,462.03. Closed at 20:00 UTC (03:00 your time).",
+  "signal": "Signal for 2026-12-30: WAIT. Today's levels are ready after 07:00 UTC (14:00 your time).",
   "stop": null,
   "tp": null
 }
