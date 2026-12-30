@@ -1,18 +1,21 @@
 {
-  "checked": 1798632944701,
-  "ok": true,
-  "price": 3547.300048828125,
+  "checked": 1798636227170,
+  "ok": false,
+  "price": 3536.60009765625,
   "sl": 0.02,
   "tp": 0.04,
   "signal": {
-    "kind": "plan",
+    "kind": "trade",
     "day": 1798588800000,
     "high": 3583.0,
     "low": 3541.300048828125,
-    "side": null,
-    "price": null,
-    "time": null,
-    "over": false
+    "side": "short",
+    "price": 3537.2924000000003,
+    "time": 1798635600000,
+    "over": false,
+    "exit_time": null,
+    "stop": 3608.0382480000003,
+    "tp": 3395.800704
   },
   "bars": [
     [
@@ -246,8 +249,27 @@
       "name": "Fast bot",
       "about": "Trades the day's breakout, about 3 or 4 times a week",
       "start": 10000,
-      "equity": 10013.8,
-      "position": null,
+      "equity": 10015.76,
+      "position": {
+        "side": "short",
+        "entry": 3537.2924000000003,
+        "stop": 3608.0382480000003,
+        "tp": 3395.800704,
+        "entry_time": 1798635600000,
+        "qty": 2.830920949350382,
+        "path": [
+          [
+            1798635600000,
+            3537.29,
+            0.0
+          ],
+          [
+            1798636227170,
+            3536.6,
+            1.96
+          ]
+        ]
+      },
       "trades": [
         {
           "side": "short",
@@ -1724,6 +1746,11 @@
     [
       1798632944701,
       10013.8,
+      10000.0
+    ],
+    [
+      1798636227170,
+      10015.76,
       10000.0
     ]
   ]
