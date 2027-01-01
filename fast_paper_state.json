@@ -1,11 +1,11 @@
 {
-  "cash": 10027.061187837386,
+  "cash": 10010.4968939672,
   "qty": 0.0,
-  "entry": 3537.2924000000003,
-  "entry_time": 1798635600000,
-  "before": 10013.795159137893,
-  "opened": 1798725600000,
-  "price": 3583.60009765625,
+  "entry": 3593.418491162109,
+  "entry_time": 1798729200000,
+  "before": 10027.061187837386,
+  "opened": 1798750800000,
+  "price": 3588.89990234375,
   "trades": [
     {
       "side": "short",
@@ -51,9 +51,21 @@
       "stop": 3608.0382480000003,
       "tp": 3395.800704,
       "reason": "time"
+    },
+    {
+      "side": "long",
+      "entry_time": 1798729200000,
+      "exit_time": 1798747200000,
+      "entry": 3593.418491162109,
+      "exit": 3587.482311181641,
+      "qty": 2.7903961680217884,
+      "pnl": -16.564293870185793,
+      "stop": 3521.550121338867,
+      "tp": 3737.155230808594,
+      "reason": "time"
     }
   ],
-  "signal": "Signal for 2026-12-31: BUY if an hour closes above 3,591.00, SELL if one closes below 3,519.40. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade.",
+  "signal": "Signal for 2026-12-31: BUY at about 3,593.42, triggered at 15:00 UTC (22:00 your time). SL 3,521.55, TP 3,737.16. Closed at 20:00 UTC (03:00 your time).",
   "stop": null,
   "tp": null
 }

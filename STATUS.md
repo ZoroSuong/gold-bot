@@ -1,11 +1,11 @@
 # Gold paper bots (fake money)
 
-Last checked 2027-01-01 13:37 UTC, WITH ERRORS
+Last checked 2027-01-01 14:05 UTC
 
 ```
 FAST BOT (practice signal, not proven to make money)
-Signal for 2026-12-31: BUY if an hour closes above 3,591.00, SELL if one closes below 3,519.40. Whichever comes first, before 15:00 UTC (22:00 your time). Otherwise no trade.
-Fast paper account $10,027.06 (+0.27%), gold at 3,583.60, no position, 4 closed trades
+Signal for 2026-12-31: BUY at about 3,593.42, triggered at 15:00 UTC (22:00 your time). SL 3,521.55, TP 3,737.16. Closed at 20:00 UTC (03:00 your time).
+Fast paper account $10,010.50 (+0.10%), gold at 3,588.90, no position, 5 closed trades
 
 SLOW BOT
 Paper account $10,000.00 (+0.00%)
